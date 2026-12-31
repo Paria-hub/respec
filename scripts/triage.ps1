@@ -46,9 +46,23 @@ if ($isDir) {
     $filesToInspect = @($targetItem)
 }
 
+$hasExeInDir = $isDir -and (@($filesToInspect | Where-Object { $_.Extension.ToLowerInvariant() -eq '.exe' }).Count -gt 0)
+$cueBases = @{}
+foreach ($item in $filesToInspect) {
+    if ($item.Extension.ToLowerInvariant() -eq '.cue') {
+        $cueBases[$item.BaseName.ToLowerInvariant()] = $true
+    }
+}
+
 $detectedGames = @()
 foreach ($f in $filesToInspect) {
     $ext = $f.Extension.ToLowerInvariant()
+    if ($ext -eq '.bin' -and $isDir) {
+        $hasMatchingCue = $cueBases.ContainsKey($f.BaseName.ToLowerInvariant())
+        if (-not $hasMatchingCue -and $hasExeInDir) {
+            continue
+        }
+    }
     if ($platformMap.ContainsKey($ext)) {
         $sha = $null
         $sizeMB = [math]::Round($f.Length / 1MB, 2)

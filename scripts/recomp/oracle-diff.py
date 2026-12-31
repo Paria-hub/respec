@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
 """
 Golden Oracle differential trace comparator (RECOMP track).
-Compares a reference emulator trace (JSONL) against a recompiled binary trace (JSONL)
-and outputs ONLY the exact first divergence to save AI tokens.
+Streams both reference emulator and recompiled binary JSONL traces line-by-line
+and outputs ONLY the exact first divergence to save memory and AI tokens.
 
-Each JSONL line is a JSON object, e.g.:
+Each JSONL line must be a JSON object, e.g.:
   {"step": 1, "fn": "0x00104A20", "regs": {"v0": "0x0", "a0": "0x1"}}
 """
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from pathlib import Path
+from typing import Iterator
 
 
-def load_jsonl(path: Path) -> list[dict]:
-    rows = []
+def iter_jsonl(path: Path) -> Iterator[dict]:
     with path.open("r", encoding="utf-8") as f:
         for line_no, raw in enumerate(f, start=1):
             raw = raw.strip()
             if not raw:
                 continue
             try:
-                rows.append(json.loads(raw))
+                obj = json.loads(raw)
             except json.JSONDecodeError as exc:
                 raise SystemExit(json.dumps({
                     "status": "PARSE_ERROR",
@@ -30,7 +31,14 @@ def load_jsonl(path: Path) -> list[dict]:
                     "line": line_no,
                     "error": str(exc),
                 }))
-    return rows
+            if not isinstance(obj, dict):
+                raise SystemExit(json.dumps({
+                    "status": "PARSE_ERROR",
+                    "file": str(path),
+                    "line": line_no,
+                    "error": f"Expected JSON object, got {type(obj).__name__}",
+                }))
+            yield obj
 
 
 def diff_dicts(oracle: dict, recomp: dict, prefix: str = "") -> list[dict]:
@@ -55,37 +63,51 @@ def main(argv: list[str]) -> int:
 
     oracle_path = Path(argv[1])
     recomp_path = Path(argv[2])
-    oracle_rows = load_jsonl(oracle_path)
-    recomp_rows = load_jsonl(recomp_path)
 
-    limit = min(len(oracle_rows), len(recomp_rows))
-    for i in range(limit):
-        diffs = diff_dicts(oracle_rows[i], recomp_rows[i])
+    matched = 0
+    last_matched_fn = None
+    for index, (o_row, r_row) in enumerate(itertools.zip_longest(iter_jsonl(oracle_path), iter_jsonl(recomp_path))):
+        if o_row is None or r_row is None:
+            oracle_steps = matched + (1 if o_row is not None else 0)
+            recomp_steps = matched + (1 if r_row is not None else 0)
+            if o_row is not None:
+                oracle_steps += sum(1 for _ in iter_jsonl_tail(oracle_path, oracle_steps))
+            if r_row is not None:
+                recomp_steps += sum(1 for _ in iter_jsonl_tail(recomp_path, recomp_steps))
+            print(json.dumps({
+                "status": "LENGTH_MISMATCH",
+                "oracle_steps": oracle_steps,
+                "recomp_steps": recomp_steps,
+                "last_matched_fn": last_matched_fn,
+            }, indent=2))
+            return 3
+
+        diffs = diff_dicts(o_row, r_row)
         if diffs:
             print(json.dumps({
                 "status": "DIVERGED",
-                "index": i,
-                "oracle_fn": oracle_rows[i].get("fn"),
-                "recomp_fn": recomp_rows[i].get("fn"),
+                "index": index,
+                "oracle_fn": o_row.get("fn"),
+                "recomp_fn": r_row.get("fn"),
                 "diff_count": len(diffs),
                 "first_diffs": diffs[:10],
             }, indent=2))
             return 2
 
-    if len(oracle_rows) != len(recomp_rows):
-        print(json.dumps({
-            "status": "LENGTH_MISMATCH",
-            "oracle_steps": len(oracle_rows),
-            "recomp_steps": len(recomp_rows),
-            "last_matched_fn": oracle_rows[limit - 1].get("fn") if limit else None,
-        }, indent=2))
-        return 3
+        matched += 1
+        last_matched_fn = o_row.get("fn")
 
     print(json.dumps({
         "status": "MATCH",
-        "steps_compared": limit,
+        "steps_compared": matched,
     }, indent=2))
     return 0
+
+
+def iter_jsonl_tail(path: Path, skip: int) -> Iterator[dict]:
+    for idx, row in enumerate(iter_jsonl(path)):
+        if idx >= skip:
+            yield row
 
 
 if __name__ == "__main__":

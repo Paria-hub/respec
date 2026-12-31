@@ -2,7 +2,7 @@
 .SYNOPSIS
     PatchCommand adapter connecting scripts/auto-loop.ps1 to an AI CLI (claude, freebuff, or codex).
     Reads $env:RR_STATE_JSON, builds a compact token-saving prompt with ONLY the error tail,
-    and passes it to the selected agent CLI.
+    and pipes it via stdin to avoid Windows 32 KB CLI argument and quoting limits.
 #>
 [CmdletBinding()]
 param(
@@ -51,8 +51,8 @@ if (-not $cmdInfo) {
 }
 
 switch ($Agent) {
-    'claude'   { & claude -p $prompt }
-    'freebuff' { & freebuff -p $prompt }
-    'codex'    { & codex exec $prompt }
+    'claude'   { $prompt | & claude -p }
+    'freebuff' { $prompt | & freebuff -p }
+    'codex'    { $prompt | & codex exec - }
 }
 exit $LASTEXITCODE

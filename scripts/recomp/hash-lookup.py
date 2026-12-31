@@ -2,7 +2,8 @@
 """
 Offline ROM/ISO hash lookup helper (RECOMP track).
 Matches a SHA-256 (or SHA-1) hash against a USER-SUPPLIED local No-Intro / Redump
-XML DAT or JSON file. Never ships or downloads copyrighted databases.
+XML DAT or JSON file. Streams XML DATs with iterparse to stay memory-safe.
+Never ships or downloads copyrighted databases.
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ def lookup_json(db_path: Path, target_hash: str) -> dict | None:
             return {"name": hit} if isinstance(hit, str) else hit
     elif isinstance(data, list):
         for entry in data:
+            if not isinstance(entry, dict):
+                continue
             for key in ("sha256", "sha1"):
                 val = str(entry.get(key, "")).upper()
                 if val and val == target_hash:
@@ -28,19 +31,19 @@ def lookup_json(db_path: Path, target_hash: str) -> dict | None:
 
 
 def lookup_dat(db_path: Path, target_hash: str) -> dict | None:
-    tree = ET.parse(db_path)
-    root = tree.getroot()
-    for game in root.findall(".//game"):
-        name = game.attrib.get("name", "unknown")
-        for rom in game.findall("rom"):
-            for key in ("sha256", "sha1"):
-                val = rom.attrib.get(key, "").upper()
-                if val and val == target_hash:
-                    return {
-                        "game": name,
-                        "rom": rom.attrib.get("name", ""),
-                        "matched_by": key,
-                    }
+    for _, elem in ET.iterparse(db_path, events=("end",)):
+        if elem.tag == "game":
+            name = elem.attrib.get("name", "unknown")
+            for rom in elem.findall("rom"):
+                for key in ("sha256", "sha1"):
+                    val = rom.attrib.get(key, "").upper()
+                    if val and val == target_hash:
+                        return {
+                            "game": name,
+                            "rom": rom.attrib.get("name", ""),
+                            "matched_by": key,
+                        }
+            elem.clear()
     return None
 
 

@@ -6,14 +6,20 @@
 set -euo pipefail
 
 HASH_LARGE=0
+JSON_OUT=0
 TARGET=""
 
 for arg in "$@"; do
   case "$arg" in
     --hash-large) HASH_LARGE=1 ;;
+    --json) JSON_OUT=1 ;;
     -h|--help)
-      echo "Usage: ./scripts/triage.sh <path> [--hash-large]"
+      echo "Usage: ./scripts/triage.sh <path> [--hash-large] [--json]"
       exit 0
+      ;;
+    --*)
+      echo "Error: unknown flag: $arg" >&2
+      exit 1
       ;;
     *) TARGET="$arg" ;;
   esac
@@ -22,6 +28,98 @@ done
 if [[ -z "$TARGET" || ! -e "$TARGET" ]]; then
   echo "Error: path not found: ${TARGET:-<empty>}" >&2
   exit 1
+fi
+
+if [[ "$JSON_OUT" -eq 1 ]]; then
+  python3 - "$TARGET" "$HASH_LARGE" <<'PY'
+import hashlib, json, os, shutil, sys
+from pathlib import Path
+
+PLATFORM_MAP = {
+    ".z64": ("Nintendo 64 (Big-Endian)", "Existing port (Zelda64Recomp/Shipwright/Render96) or N64Recomp + RT64"),
+    ".n64": ("Nintendo 64 (Little-Endian)", "Convert a copy to .z64 then use N64Recomp + RT64"),
+    ".v64": ("Nintendo 64 (Byte-Swapped)", "Convert a copy to .z64 then use N64Recomp + RT64"),
+    ".dol": ("GameCube / Wii (PowerPC DOL)", "gcn-recomp / NWiiRecomp / GameCubeRecompiled / decomp-toolkit"),
+    ".elf": ("ELF (PS2 / GameCube / Wii / etc.)", "PS2Recomp (if PS2 EE) or NWiiRecomp / dtk (if GC/Wii)"),
+    ".rvz": ("GameCube / Wii (RVZ archive)", "Extract .dol/.elf into work/ then use gcn-recomp / NWiiRecomp"),
+    ".xex": ("Xbox 360 (PowerPC XEX)", "Existing port (e.g., UnleashedRecomp) or XenonRecomp (very hard)"),
+    ".chd": ("Compressed disc image (PS1/PS2/Dreamcast)", "Extract into work/ then use psxrecomp / PS2Recomp or HD emulator"),
+    ".cue": ("CUE/BIN disc image (PS1/etc.)", "psxrecomp (beta) or enhanced emulator (DuckStation + PGXP + HD)"),
+    ".bin": ("BIN disc image (PS1/etc.)", "psxrecomp (beta) or check matching .cue file"),
+    ".iso": ("ISO disc image (PS2/PS1/GC/Wii/PC)", "Inspect contents (SYSTEM.CNF / ELF / DOL) in work/ to choose tool"),
+    ".exe": ("PC game (Windows)", "PC remaster (DXVK / dgVoodoo2 / RTX Remix / SpecialK / chaiNNer / ReShade)"),
+}
+
+def sha256_file(p: Path, hash_large: bool) -> str:
+    size = p.stat().st_size
+    if not hash_large and size > 536870912:
+        return "SKIPPED (>512 MB, pass --hash-large)"
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest().upper()
+
+target = Path(sys.argv[1]).resolve()
+hash_large = sys.argv[2] == "1"
+is_dir = target.is_dir()
+
+files = []
+if is_dir:
+    for root, dirs, names in os.walk(target):
+        depth = len(Path(root).relative_to(target).parts)
+        if depth >= 1:
+            dirs[:] = []
+        for n in names:
+            files.append(Path(root) / n)
+else:
+    files = [target]
+
+has_exe = is_dir and any(f.suffix.lower() == ".exe" for f in files)
+cue_bases = {f.stem.lower() for f in files if f.suffix.lower() == ".cue"}
+
+detected = []
+for f in files:
+    ext = f.suffix.lower()
+    if ext == ".bin" and is_dir:
+        if f.stem.lower() not in cue_bases and has_exe:
+            continue
+    if ext in PLATFORM_MAP:
+        platform, method = PLATFORM_MAP[ext]
+        try:
+            sha = sha256_file(f, hash_large)
+        except OSError:
+            sha = "READ_ERROR"
+        detected.append({
+            "File": f.name,
+            "Path": str(f),
+            "SizeMB": round(f.stat().st_size / 1048576, 2),
+            "Ext": ext,
+            "Platform": platform,
+            "Method": method,
+            "SHA256": sha,
+        })
+
+api_hints = []
+if is_dir:
+    lower_names = {f.name.lower() for f in files}
+    for dll in ("glide.dll","glide2x.dll","glide3x.dll","ddraw.dll","d3d8.dll","d3d9.dll","d3d10.dll","d3d11.dll","d3d12.dll","opengl32.dll","vulkan-1.dll"):
+        if dll in lower_names:
+            api_hints.append(dll)
+    for mod in ("dxvk.conf","reshade.ini","specialk.ini","dgvoodoo.conf","rtx.conf"):
+        if mod in lower_names:
+            api_hints.append(f"already present: {mod}")
+
+tools = {t: bool(shutil.which(t)) for t in ("git","cmake","ninja","clang","gcc","python3","cargo","dotnet","node")}
+print(json.dumps({
+    "Target": str(target),
+    "IsDirectory": is_dir,
+    "DetectedGames": detected,
+    "ApiHints": api_hints,
+    "Tools": tools,
+}, indent=2))
+PY
+  exit 0
 fi
 
 sha256_file() {
@@ -73,11 +171,39 @@ else
   FILES+=("$TARGET")
 fi
 
+HAS_EXE=0
+if [[ -d "$TARGET" ]]; then
+  for f in "${FILES[@]}"; do
+    base="$(basename "$f")"
+    ext="$(echo "${base##*.}" | tr '[:upper:]' '[:lower:]')"
+    [[ "$ext" == "exe" ]] && HAS_EXE=1
+  done
+fi
+
+has_matching_cue() {
+  local stem_lc="$1"
+  for cf in "${FILES[@]}"; do
+    local cbase="$(basename "$cf")"
+    local cext="$(echo "${cbase##*.}" | tr '[:upper:]' '[:lower:]')"
+    if [[ "$cext" == "cue" ]]; then
+      local cstem="$(echo "${cbase%.*}" | tr '[:upper:]' '[:lower:]')"
+      [[ "$cstem" == "$stem_lc" ]] && return 0
+    fi
+  done
+  return 1
+}
+
 echo "Detected files:"
 for f in "${FILES[@]}"; do
   base="$(basename "$f")"
   ext="${base##*.}"
   ext="$(echo "$ext" | tr '[:upper:]' '[:lower:]')"
+  if [[ "$ext" == "bin" && -d "$TARGET" ]]; then
+    stem_lc="$(echo "${base%.*}" | tr '[:upper:]' '[:lower:]')"
+    if [[ "$HAS_EXE" -eq 1 ]] && ! has_matching_cue "$stem_lc"; then
+      continue
+    fi
+  fi
   info="$(describe_ext "$ext")"
   if [[ -n "$info" ]]; then
     FOUND=1

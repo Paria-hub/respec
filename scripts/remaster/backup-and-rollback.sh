@@ -8,6 +8,18 @@ GAME_DIR="${1:-}"
 BACKUP_DIR="$GAME_DIR/_backup"
 mkdir -p "$BACKUP_DIR"
 
+MANIFEST="$BACKUP_DIR/premod_manifest.txt"
+if [[ ! -f "$MANIFEST" ]]; then
+  : > "$MANIFEST"
+  for f in "$GAME_DIR"/*; do
+    [[ -f "$f" ]] || continue
+    base="$(basename "$f")"
+    [[ "$base" == "RESTORE_ORIGINAL.sh" || "$base" == "RESTORE_ORIGINAL.bat" ]] && continue
+    echo "$base" >> "$MANIFEST"
+  done
+  sort -u -o "$MANIFEST" "$MANIFEST"
+fi
+
 COPIED=0
 for pattern in '*.ini' '*.cfg' '*.conf' '*.xml' '*.json' 'd3d8.dll' 'd3d9.dll' 'd3d10.dll' 'd3d11.dll' 'dxgi.dll' 'ddraw.dll' 'opengl32.dll'; do
   for f in "$GAME_DIR"/$pattern; do
@@ -26,10 +38,27 @@ cat > "$RESTORE" <<'EOF'
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 [[ -d "$DIR/_backup" ]] || { echo "Error: _backup folder not found." >&2; exit 1; }
-cp -rf "$DIR/_backup/." "$DIR/"
-echo "Done. Original backed-up files restored."
+MANIFEST="$DIR/_backup/premod_manifest.txt"
+
+for wrapper in d3d8.dll d3d9.dll d3d10.dll d3d11.dll dxgi.dll ddraw.dll opengl32.dll reshade.ini dxvk.conf dgvoodoo.conf specialk.ini rtx.conf; do
+  if [[ -f "$DIR/$wrapper" ]]; then
+    if [[ ! -f "$MANIFEST" ]] || ! grep -Fixq "$wrapper" "$MANIFEST"; then
+      rm -f "$DIR/$wrapper"
+      echo "Removed added wrapper: $wrapper"
+    fi
+  fi
+done
+
+for f in "$DIR/_backup"/*; do
+  [[ -f "$f" ]] || continue
+  base="$(basename "$f")"
+  [[ "$base" == "premod_manifest.txt" ]] && continue
+  cp -f "$f" "$DIR/$base"
+done
+echo "Done. Original files restored and added wrappers removed."
 EOF
 chmod +x "$RESTORE"
 
 echo "Backup complete: $COPIED file(s) copied into $BACKUP_DIR"
+echo "Pre-mod manifest: $MANIFEST"
 echo "Rollback script created: $RESTORE"
