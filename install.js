@@ -4,6 +4,9 @@
  * Supports strict track separation (--mode recomp | remaster | both) so you
  * never load unused context or waste tokens.
  *
+ * Keeps .agents/skills/ as the single source of truth and copies skills to
+ * .claude/skills/ when installing for --claude.
+ *
  * Usage:
  *   node install.js <target-folder> [--mode recomp|remaster|both] [--all | --claude --freebuff --codex --cursor --windsurf --gemini --copilot]
  */
@@ -20,91 +23,129 @@ if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
   process.exit(0);
 }
 
-// Parse --mode
+const VALID_FLAGS = new Set([
+  '--all',
+  '--claude',
+  '--freebuff',
+  '--codex',
+  '--cursor',
+  '--windsurf',
+  '--gemini',
+  '--copilot',
+]);
+
+// Strict argument parsing: fail on missing --mode value or unknown --* flags
 let mode = 'both';
-const modeIdx = args.indexOf('--mode');
-if (modeIdx !== -1 && args[modeIdx + 1]) {
-  mode = args[modeIdx + 1].toLowerCase();
-  if (!['recomp', 'remaster', 'both'].includes(mode)) {
-    console.error(`Error: invalid --mode "${mode}". Use recomp, remaster, or both.`);
+let targetArg = null;
+const flags = new Set();
+
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === '--mode') {
+    const val = args[i + 1];
+    if (!val || val.startsWith('--')) {
+      console.error('Error: --mode requires a value (recomp, remaster, or both).');
+      process.exit(1);
+    }
+    mode = val.toLowerCase();
+    if (!['recomp', 'remaster', 'both'].includes(mode)) {
+      console.error(`Error: invalid --mode "${mode}". Use recomp, remaster, or both.`);
+      process.exit(1);
+    }
+    i++;
+  } else if (arg.startsWith('--')) {
+    if (!VALID_FLAGS.has(arg)) {
+      console.error(`Error: unknown flag "${arg}".`);
+      process.exit(1);
+    }
+    flags.add(arg);
+  } else if (targetArg === null) {
+    targetArg = arg;
+  } else {
+    console.error(`Error: unexpected positional argument "${arg}".`);
     process.exit(1);
   }
 }
 
-const skipIndices = new Set(modeIdx !== -1 ? [modeIdx, modeIdx + 1] : []);
-const cleanArgs = args.filter((_, i) => !skipIndices.has(i));
-const targetArg = cleanArgs.find((a) => !a.startsWith('--'));
 if (!targetArg) {
   console.error('Error: missing <target-folder>.');
   process.exit(1);
 }
 
 const TARGET = path.resolve(targetArg);
-const flags = new Set(cleanArgs.filter((a) => a.startsWith('--')));
 const installAll = flags.size === 0 || flags.has('--all');
 
 // Strict track separation: only copy the selected track's references, skills, agents & scripts
-const toCopy = new Set(['references/shared', 'scripts/triage.ps1', 'scripts/triage.sh']);
+const copies = [
+  ['references/shared', 'references/shared'],
+  ['scripts/triage.ps1', 'scripts/triage.ps1'],
+  ['scripts/triage.sh', 'scripts/triage.sh'],
+];
 
 if (mode === 'recomp' || mode === 'both') {
-  toCopy.add('references/recomp');
-  toCopy.add('scripts/auto-loop.ps1');
-  toCopy.add('scripts/auto-loop.sh');
-  toCopy.add('scripts/recomp');
+  copies.push(['references/recomp', 'references/recomp']);
+  copies.push(['scripts/auto-loop.ps1', 'scripts/auto-loop.ps1']);
+  copies.push(['scripts/auto-loop.sh', 'scripts/auto-loop.sh']);
+  copies.push(['scripts/recomp', 'scripts/recomp']);
 }
 if (mode === 'remaster' || mode === 'both') {
-  toCopy.add('references/remaster');
-  toCopy.add('scripts/remaster');
+  copies.push(['references/remaster', 'references/remaster']);
+  copies.push(['scripts/remaster', 'scripts/remaster']);
 }
 
 const addClaude = installAll || flags.has('--claude');
 const addFreebuffOrGemini = installAll || flags.has('--freebuff') || flags.has('--gemini');
 
 if (addClaude) {
-  toCopy.add('CLAUDE.md');
-  toCopy.add('.claude/settings.json');
-  toCopy.add('.claude/skills/game-triage');
+  copies.push(['CLAUDE.md', 'CLAUDE.md']);
+  copies.push(['.claude/settings.json', '.claude/settings.json']);
+  // Copy from single source of truth (.agents/skills/*) into .claude/skills/*
+  copies.push(['.agents/skills/game-triage', '.claude/skills/game-triage']);
   if (mode === 'recomp' || mode === 'both') {
-    toCopy.add('.claude/skills/recomp');
-    toCopy.add('.claude/agents/recomp-engineer.md');
+    copies.push(['.agents/skills/recomp', '.claude/skills/recomp']);
+    copies.push(['.claude/agents/recomp-engineer.md', '.claude/agents/recomp-engineer.md']);
   }
   if (mode === 'remaster' || mode === 'both') {
-    toCopy.add('.claude/skills/remaster');
-    toCopy.add('.claude/agents/remaster-artist.md');
+    copies.push(['.agents/skills/remaster', '.claude/skills/remaster']);
+    copies.push(['.claude/agents/remaster-artist.md', '.claude/agents/remaster-artist.md']);
   }
   if (mode === 'both') {
-    toCopy.add('.claude/agents/remaster-recomp.md');
+    copies.push(['.claude/agents/remaster-recomp.md', '.claude/agents/remaster-recomp.md']);
   }
 }
 
 if (addFreebuffOrGemini) {
-  toCopy.add('.agents/skills/game-triage');
-  if (mode === 'recomp' || mode === 'both') toCopy.add('.agents/skills/recomp');
-  if (mode === 'remaster' || mode === 'both') toCopy.add('.agents/skills/remaster');
+  copies.push(['.agents/skills/game-triage', '.agents/skills/game-triage']);
+  if (mode === 'recomp' || mode === 'both') copies.push(['.agents/skills/recomp', '.agents/skills/recomp']);
+  if (mode === 'remaster' || mode === 'both') copies.push(['.agents/skills/remaster', '.agents/skills/remaster']);
 }
 
-if (installAll || flags.has('--freebuff') || flags.has('--codex')) toCopy.add('AGENTS.md');
-if (installAll || flags.has('--codex')) toCopy.add('.codex');
-if (installAll || flags.has('--cursor')) toCopy.add('.cursor');
-if (installAll || flags.has('--windsurf')) toCopy.add('.windsurfrules');
-if (installAll || flags.has('--gemini')) toCopy.add('GEMINI.md');
-if (installAll || flags.has('--copilot')) toCopy.add('.github/copilot-instructions.md');
+if (installAll || flags.has('--freebuff') || flags.has('--codex')) copies.push(['AGENTS.md', 'AGENTS.md']);
+if (installAll || flags.has('--codex')) copies.push(['.codex', '.codex']);
+if (installAll || flags.has('--cursor')) copies.push(['.cursor', '.cursor']);
+if (installAll || flags.has('--windsurf')) copies.push(['.windsurfrules', '.windsurfrules']);
+if (installAll || flags.has('--gemini')) copies.push(['GEMINI.md', 'GEMINI.md']);
+if (installAll || flags.has('--copilot')) copies.push(['.github/copilot-instructions.md', '.github/copilot-instructions.md']);
 
-function copyEntry(relPath) {
-  const srcPath = path.join(SRC, relPath);
-  const dstPath = path.join(TARGET, relPath);
+const seen = new Set();
+function copyEntry(srcRel, dstRel) {
+  const key = `${srcRel}=>${dstRel}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  const srcPath = path.join(SRC, srcRel);
+  const dstPath = path.join(TARGET, dstRel);
   if (!fs.existsSync(srcPath)) {
-    console.warn(`Skipped (missing in source): ${relPath}`);
+    console.warn(`Skipped (missing in source): ${srcRel}`);
     return;
   }
   fs.mkdirSync(path.dirname(dstPath), { recursive: true });
   fs.cpSync(srcPath, dstPath, { recursive: true, force: true });
-  console.log(`Copied: ${relPath}`);
+  console.log(`Copied: ${dstRel}`);
 }
 
 fs.mkdirSync(TARGET, { recursive: true });
-for (const entry of toCopy) {
-  copyEntry(entry);
+for (const [srcRel, dstRel] of copies) {
+  copyEntry(srcRel, dstRel);
 }
 
 console.log(`\nDone. Installed mode="${mode}" into: ${TARGET}`);

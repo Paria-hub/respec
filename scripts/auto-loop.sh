@@ -31,6 +31,13 @@ done
 [[ -n "$WORKDIR" && -d "$WORKDIR" ]] || { echo "Error: invalid --workdir" >&2; exit 1; }
 [[ -n "$BUILD_CMD" && -n "$RUN_CMD" ]] || { echo "Error: --build and --run are required" >&2; exit 1; }
 
+if [[ "$REVERT_ON_REGRESS" -eq 1 && -d "$WORKDIR/.git" ]] && command -v git >/dev/null 2>&1; then
+  if [[ -n "$(cd "$WORKDIR" && git status --porcelain)" ]]; then
+    echo "Error: refusing --revert-on-regress on a dirty git working tree. Commit or stash changes first." >&2
+    exit 1
+  fi
+fi
+
 LOGDIR="$WORKDIR/_auto_loop_logs"
 mkdir -p "$LOGDIR"
 STATE_JSON="$LOGDIR/state.json"
@@ -53,14 +60,19 @@ PY
 }
 
 checkpoint() {
-  [[ "$GIT_CHECKPOINT" -eq 1 && -d "$WORKDIR/.git" ]] || return 0
+  [[ ( "$GIT_CHECKPOINT" -eq 1 || "$REVERT_ON_REGRESS" -eq 1 ) && -d "$WORKDIR/.git" ]] || return 0
+  command -v git >/dev/null 2>&1 || return 0
   (cd "$WORKDIR" && git add -A >/dev/null && git commit -m "auto-loop checkpoint: iter $1 ($2)" --allow-empty >/dev/null) || true
 }
 
 revert_last() {
   [[ "$REVERT_ON_REGRESS" -eq 1 && -d "$WORKDIR/.git" ]] || return 0
+  command -v git >/dev/null 2>&1 || return 0
   (cd "$WORKDIR" && git reset --hard HEAD >/dev/null) || true
 }
+
+# Baseline checkpoint before iteration 1
+checkpoint 0 "BASELINE"
 
 for i in $(seq 1 "$MAX_ITER"); do
   BUILD_LOG="$LOGDIR/iter${i}_build.log"
@@ -70,11 +82,16 @@ for i in $(seq 1 "$MAX_ITER"); do
     write_state "$i" "BUILD_FAILED" "FIX_BUILD" "$?" "$BUILD_LOG"
     [[ "$i" -gt 1 ]] && revert_last
     if [[ -n "$PATCH_CMD" && "$i" -lt "$MAX_ITER" ]]; then
-      RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"
+      if ! RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"; then
+        echo "PatchCommand failed. Aborting loop." >&2
+        exit 5
+      fi
       continue
     fi
     exit 2
   fi
+
+  checkpoint "$i" "BUILD_PASSED"
 
   set +e
   (cd "$WORKDIR" && timeout "${TIMEOUT_SEC}s" bash -c "$RUN_CMD") >"$BOOT_LOG" 2>&1
@@ -92,7 +109,10 @@ for i in $(seq 1 "$MAX_ITER"); do
   else
     write_state "$i" "BOOT_CRASHED" "FIX_CRASH_OR_STUB" "$RC" "$BOOT_LOG"
     if [[ -n "$PATCH_CMD" && "$i" -lt "$MAX_ITER" ]]; then
-      RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"
+      if ! RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"; then
+        echo "PatchCommand failed. Aborting loop." >&2
+        exit 5
+      fi
       continue
     fi
     exit 3

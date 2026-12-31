@@ -2,6 +2,7 @@
 .SYNOPSIS
     Selects a small, varied pilot batch of textures (default: 15) for AI upscaling verification
     before running chaiNNer or Upscayl on thousands of game textures.
+    Prefixes copied names with a zero-padded index so duplicate filenames across subfolders never collide.
 #>
 [CmdletBinding()]
 param(
@@ -24,12 +25,13 @@ $srcFull = (Resolve-Path -LiteralPath $TexturesDir).Path
 if (-not $OutDir) {
     $OutDir = Join-Path $srcFull "_pilot_batch"
 }
-New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+$outFull = [System.IO.Path]::GetFullPath($OutDir)
+New-Item -ItemType Directory -Path $outFull -Force | Out-Null
 
 $exts = @('.png', '.dds', '.tga', '.bmp', '.jpg', '.jpeg', '.webp')
 $all = @(Get-ChildItem -LiteralPath $srcFull -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $exts -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notlike "$OutDir*" } |
-    Sort-Object Length)
+    Where-Object { $exts -contains $_.Extension.ToLowerInvariant() -and $_.FullName -notlike "$outFull*" } |
+    Sort-Object Length, FullName)
 
 if ($all.Count -eq 0) {
     Write-Host "No texture images found in: $srcFull" -ForegroundColor Yellow
@@ -48,10 +50,14 @@ if ($take -eq 1) {
     }
 }
 
-foreach ($f in $selected) {
-    Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $OutDir $f.Name) -Force
+$pad = [Math]::Max(2, ($selected.Count.ToString()).Length)
+for ($i = 0; $i -lt $selected.Count; $i++) {
+    $f = $selected[$i]
+    $prefix = ($i + 1).ToString("D$pad")
+    $dst = Join-Path $outFull ("{0}_{1}" -f $prefix, $f.Name)
+    Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
 }
 
 Write-Host "Pilot batch ready: $($selected.Count) texture(s) copied from $($all.Count) total." -ForegroundColor Green
-Write-Host "Output folder: $OutDir" -ForegroundColor Green
+Write-Host "Output folder: $outFull" -ForegroundColor Green
 Write-Host "Next: upscale this small folder in chaiNNer/Upscayl, check alpha/text/mipmaps in-game, then process all." -ForegroundColor Cyan

@@ -31,6 +31,21 @@ if (-not (Test-Path -LiteralPath $WorkDir)) {
 }
 
 $workFull = (Resolve-Path -LiteralPath $WorkDir).Path
+$hasGitRepo = (Test-Path -LiteralPath (Join-Path $workFull ".git")) -and [bool](Get-Command git -ErrorAction SilentlyContinue)
+
+if ($RevertOnRegress -and $hasGitRepo) {
+    Push-Location $workFull
+    try {
+        $dirty = @(git status --porcelain)
+        if ($dirty.Count -gt 0) {
+            Write-Error "Refusing -RevertOnRegress on a dirty git working tree. Commit or stash changes first."
+            exit 1
+        }
+    } finally {
+        Pop-Location
+    }
+}
+
 $logDir = Join-Path $workFull "_auto_loop_logs"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
@@ -43,6 +58,29 @@ function Write-State([hashtable]$State) {
     $statePath = Join-Path $logDir "state.json"
     $State | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $statePath -Encoding UTF8
     return $statePath
+}
+
+function Stop-ProcessTree([System.Diagnostics.Process]$Proc) {
+    if ($null -eq $Proc) { return }
+    try {
+        if (-not $Proc.HasExited) {
+            if (Get-Command taskkill.exe -ErrorAction SilentlyContinue) {
+                & taskkill.exe /T /F /PID $Proc.Id 2>$null | Out-Null
+            }
+            if (-not $Proc.HasExited) {
+                try { $Proc.Kill($true) } catch { try { $Proc.Kill() } catch {} }
+            }
+        }
+    } catch {}
+}
+
+function Read-TaskBounded($Task, [int]$TimeoutMs = 3000) {
+    try {
+        if ($Task.Wait($TimeoutMs)) {
+            return [string]$Task.Result
+        }
+    } catch {}
+    return ""
 }
 
 function Invoke-CmdCaptured([string]$Command, [string]$OutFile, [string]$ErrFile, [string]$Cwd, [int]$TimeoutSec = 0) {
@@ -67,14 +105,15 @@ function Invoke-CmdCaptured([string]$Command, [string]$OutFile, [string]$ErrFile
 
         $exited = if ($TimeoutSec -gt 0) { $p.WaitForExit($TimeoutSec * 1000) } else { $p.WaitForExit(); $true }
         if (-not $exited) {
-            try { $p.Kill() } catch {}
-            [System.IO.File]::WriteAllText($OutFile, ($outTask.Result))
-            [System.IO.File]::WriteAllText($ErrFile, ($errTask.Result))
+            Stop-ProcessTree $p
+            [void]$p.WaitForExit(3000)
+            [System.IO.File]::WriteAllText($OutFile, (Read-TaskBounded $outTask 3000))
+            [System.IO.File]::WriteAllText($ErrFile, (Read-TaskBounded $errTask 3000))
             return @{ Exited = $false; ExitCode = $null }
         }
         $p.WaitForExit()
-        [System.IO.File]::WriteAllText($OutFile, $outTask.Result)
-        [System.IO.File]::WriteAllText($ErrFile, $errTask.Result)
+        [System.IO.File]::WriteAllText($OutFile, (Read-TaskBounded $outTask 5000))
+        [System.IO.File]::WriteAllText($ErrFile, (Read-TaskBounded $errTask 5000))
         return @{ Exited = $true; ExitCode = $p.ExitCode }
     } finally {
         Remove-Item -LiteralPath $tmpBat -Force -ErrorAction SilentlyContinue
@@ -82,9 +121,8 @@ function Invoke-CmdCaptured([string]$Command, [string]$OutFile, [string]$ErrFile
 }
 
 function Save-Checkpoint([int]$Iter, [string]$Status) {
-    if (-not $GitCheckpoint) { return }
-    if (-not (Test-Path -LiteralPath (Join-Path $workFull ".git"))) { return }
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return }
+    if (-not ($GitCheckpoint -or $RevertOnRegress)) { return }
+    if (-not $hasGitRepo) { return }
     Push-Location $workFull
     try {
         git add -A | Out-Null
@@ -96,8 +134,7 @@ function Save-Checkpoint([int]$Iter, [string]$Status) {
 
 function Restore-LastCheckpoint {
     if (-not $RevertOnRegress) { return }
-    if (-not (Test-Path -LiteralPath (Join-Path $workFull ".git"))) { return }
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return }
+    if (-not $hasGitRepo) { return }
     Push-Location $workFull
     try {
         git reset --hard HEAD | Out-Null
@@ -112,6 +149,9 @@ Write-Host "WorkDir       : $workFull"
 Write-Host "MaxIterations : $MaxIterations"
 Write-Host "Boot Timeout  : ${TimeoutSeconds}s"
 Write-Host ""
+
+# Baseline checkpoint before iteration 1 so mid-loop reverts never drop pre-loop state
+Save-Checkpoint -Iter 0 -Status "BASELINE"
 
 for ($i = 1; $i -le $MaxIterations; $i++) {
     Write-Host "--- Iteration $i / $MaxIterations ---" -ForegroundColor Yellow
@@ -143,12 +183,22 @@ for ($i = 1; $i -le $MaxIterations; $i++) {
             $env:RR_STATE_JSON = $statePath
             Write-Host "Running PatchCommand hook..." -ForegroundColor Cyan
             Push-Location $workFull
-            try { cmd /c $PatchCommand } finally { Pop-Location }
+            try {
+                cmd /c $PatchCommand
+                $patchExit = $LASTEXITCODE
+            } finally {
+                Pop-Location
+            }
+            if ($patchExit -ne 0) {
+                Write-Host "PatchCommand failed (exit $patchExit). Aborting loop." -ForegroundColor Red
+                exit 5
+            }
             continue
         }
         exit 2
     }
 
+    Save-Checkpoint -Iter $i -Status "BUILD_PASSED"
     Write-Host "BUILD OK. Launching smoke test (${TimeoutSeconds}s timeout)..." -ForegroundColor Green
 
     # 2. BOOT (with timeout)
@@ -204,7 +254,16 @@ for ($i = 1; $i -le $MaxIterations; $i++) {
         $env:RR_STATE_JSON = $statePath
         Write-Host "Running PatchCommand hook..." -ForegroundColor Cyan
         Push-Location $workFull
-        try { cmd /c $PatchCommand } finally { Pop-Location }
+        try {
+            cmd /c $PatchCommand
+            $patchExit = $LASTEXITCODE
+        } finally {
+            Pop-Location
+        }
+        if ($patchExit -ne 0) {
+            Write-Host "PatchCommand failed (exit $patchExit). Aborting loop." -ForegroundColor Red
+            exit 5
+        }
         continue
     }
     exit 3

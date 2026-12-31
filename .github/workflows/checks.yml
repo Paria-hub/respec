@@ -23,10 +23,94 @@ jobs:
           python -m py_compile scripts/recomp/oracle-diff.py scripts/recomp/frame-check.py scripts/recomp/hash-lookup.py
       - name: Validate shell script syntax
         run: bash -n scripts/triage.sh scripts/auto-loop.sh scripts/recomp/check-toolchain.sh scripts/remaster/backup-and-rollback.sh scripts/remaster/pilot-batch.sh
-      - name: Check strict --mode isolation
+      - name: Check strict --mode isolation and arg validation
         run: |
           node install.js /tmp/test-recomp --mode recomp --claude
+          test -f /tmp/test-recomp/.claude/skills/recomp/SKILL.md
+          test -f /tmp/test-recomp/.claude/skills/game-triage/SKILL.md
           test -z "$(find /tmp/test-recomp -iname '*remaster*' -not -name 'CLAUDE.md' -not -path '*/.claude/*')"
           node install.js /tmp/test-remaster --mode remaster --claude
+          test -f /tmp/test-remaster/.claude/skills/remaster/SKILL.md
           test -z "$(find /tmp/test-remaster -iname '*recomp*' -o -iname '*auto-loop*' -o -iname '*oracle-diff*' -o -iname '*frame-check*' -o -iname '*check-toolchain*' -o -iname '*patch-adapter*' -o -iname '*capture-frames*' | grep -v 'CLAUDE.md')"
-          echo "Mode isolation OK"
+          ! node install.js /tmp/test-bad --mode
+          ! node install.js /tmp/test-bad --unknown-flag
+          echo "Mode isolation & flag validation OK"
+      - name: Behavioral smoke tests
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+
+          with tempfile.TemporaryDirectory() as tmp:
+              t = Path(tmp)
+
+              # 1) oracle-diff.py: MATCH, DIVERGED, LENGTH_MISMATCH, PARSE_ERROR on non-dict
+              a = t / "a.jsonl"
+              b = t / "b.jsonl"
+              c = t / "c.jsonl"
+              bad = t / "bad.jsonl"
+              a.write_text('{"step":1,"fn":"0x1","regs":{"v0":0}}\n', encoding="utf-8")
+              b.write_text('{"step":1,"fn":"0x1","regs":{"v0":1}}\n', encoding="utf-8")
+              c.write_text('{"step":1,"fn":"0x1","regs":{"v0":0}}\n{"step":2,"fn":"0x2"}\n', encoding="utf-8")
+              bad.write_text('[1,2,3]\n', encoding="utf-8")
+
+              r = subprocess.run([sys.executable, "scripts/recomp/oracle-diff.py", str(a), str(a)], capture_output=True, text=True)
+              assert r.returncode == 0 and json.loads(r.stdout)["status"] == "MATCH", r.stdout + r.stderr
+              r = subprocess.run([sys.executable, "scripts/recomp/oracle-diff.py", str(a), str(b)], capture_output=True, text=True)
+              assert r.returncode == 2 and json.loads(r.stdout)["status"] == "DIVERGED", r.stdout + r.stderr
+              r = subprocess.run([sys.executable, "scripts/recomp/oracle-diff.py", str(a), str(c)], capture_output=True, text=True)
+              assert r.returncode == 3 and json.loads(r.stdout)["status"] == "LENGTH_MISMATCH", r.stdout + r.stderr
+              r = subprocess.run([sys.executable, "scripts/recomp/oracle-diff.py", str(bad), str(a)], capture_output=True, text=True)
+              assert r.returncode != 0 and "PARSE_ERROR" in (r.stdout + r.stderr), r.stdout + r.stderr
+
+              # 2) frame-check.py: frozen & --hash-only
+              f1 = t / "f1.png"
+              f2 = t / "f2.png"
+              f1.write_bytes(b"frame-a")
+              f2.write_bytes(b"frame-a")
+              r = subprocess.run([sys.executable, "scripts/recomp/frame-check.py", "--hash-only", str(f1), str(f2)], capture_output=True, text=True)
+              assert r.returncode == 2 and "ALL_FRAMES_FROZEN" in json.loads(r.stdout)["issues"], r.stdout + r.stderr
+
+              # 3) hash-lookup.py: XML DAT & JSON list with non-dict entry
+              dat = t / "test.dat"
+              dat.write_text('<datafile><game name="Demo"><rom name="d.iso" sha256="AABBCC"/></game></datafile>', encoding="utf-8")
+              r = subprocess.run([sys.executable, "scripts/recomp/hash-lookup.py", str(dat), "aabbcc"], capture_output=True, text=True)
+              assert r.returncode == 0 and json.loads(r.stdout)["match"]["game"] == "Demo", r.stdout + r.stderr
+              jdb = t / "test.json"
+              jdb.write_text('["bad-entry", {"sha1": "112233", "name": "DemoJSON"}]', encoding="utf-8")
+              r = subprocess.run([sys.executable, "scripts/recomp/hash-lookup.py", str(jdb), "112233"], capture_output=True, text=True)
+              assert r.returncode == 0 and json.loads(r.stdout)["match"]["name"] == "DemoJSON", r.stdout + r.stderr
+
+              # 4) pilot-batch.sh preserves duplicate filenames across subfolders
+              tex = t / "tex"
+              (tex / "sub1").mkdir(parents=True)
+              (tex / "sub2").mkdir(parents=True)
+              (tex / "sub1" / "wall.dds").write_bytes(b"1111")
+              (tex / "sub2" / "wall.dds").write_bytes(b"22222222")
+              subprocess.run(["bash", "scripts/remaster/pilot-batch.sh", str(tex), "2"], check=True)
+              copied = sorted(p.name for p in (tex / "_pilot_batch").iterdir())
+              assert copied == ["01_wall.dds", "02_wall.dds"], copied
+
+              # 5) triage.sh --json ignores generic .bin in PC folder unless matching .cue exists
+              pc = t / "pc"
+              pc.mkdir()
+              (pc / "game.exe").write_bytes(b"MZ")
+              (pc / "data.bin").write_bytes(b"DATA")
+              r = subprocess.run(["bash", "scripts/triage.sh", str(pc), "--json"], capture_output=True, text=True, check=True)
+              names = [g["File"] for g in json.loads(r.stdout)["DetectedGames"]]
+              assert names == ["game.exe"], names
+
+              # 6) backup-and-rollback.sh removes newly added wrappers on restore
+              gm = t / "gm"
+              gm.mkdir()
+              (gm / "game.exe").write_bytes(b"MZ")
+              (gm / "settings.ini").write_text("orig=1\n", encoding="utf-8")
+              subprocess.run(["bash", "scripts/remaster/backup-and-rollback.sh", str(gm)], check=True)
+              (gm / "settings.ini").write_text("mod=2\n", encoding="utf-8")
+              (gm / "d3d9.dll").write_bytes(b"WRAPPER")
+              subprocess.run(["bash", str(gm / "RESTORE_ORIGINAL.sh")], check=True)
+              assert not (gm / "d3d9.dll").exists()
+              assert (gm / "settings.ini").read_text(encoding="utf-8") == "orig=1\n"
+
+          print("All behavioral smoke tests passed!")
+          PY
