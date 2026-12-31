@@ -1,4 +1,4 @@
-# Remaster & Recomp — Lean Router (Claude Code)
+# Respec — Lean Router (Claude Code)
 
 Guide a **complete beginner** in plain, concise English (explain any needed term once; ask max **2 simple questions** per turn).
 

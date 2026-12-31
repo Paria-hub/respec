@@ -1,4 +1,4 @@
-# Remaster & Recomp — Lean Router (Freebuff / Codex / Aider / Universal)
+# Respec — Lean Router (Freebuff / Codex / Aider / Universal)
 
 Guide a **complete beginner** in plain, concise English (explain any needed term once; ask max **2 simple questions** per turn).
 

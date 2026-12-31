@@ -22,7 +22,7 @@ jobs:
           node --check install.js
           python -m py_compile scripts/recomp/oracle-diff.py scripts/recomp/frame-check.py scripts/recomp/hash-lookup.py
       - name: Validate shell script syntax
-        run: bash -n scripts/triage.sh scripts/auto-loop.sh scripts/remaster/backup-and-rollback.sh scripts/remaster/pilot-batch.sh
+        run: bash -n scripts/triage.sh scripts/auto-loop.sh scripts/recomp/check-toolchain.sh scripts/remaster/backup-and-rollback.sh scripts/remaster/pilot-batch.sh
       - name: Check strict --mode isolation
         run: |
           node install.js /tmp/test-recomp --mode recomp --claude

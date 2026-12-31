@@ -1,4 +1,4 @@
-# Remaster & Recomp — Lean Router (Gemini CLI / Antigravity)
+# Respec — Lean Router (Gemini CLI / Antigravity)
 
 Guide a **complete beginner** in plain, concise English (explain any needed term once; ask max **2 simple questions** per turn).
 
