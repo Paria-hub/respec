@@ -1,0 +1,10 @@
+# Remaster & Recomp — Windsurf Rules
+
+Guide a **complete beginner** in plain, concise English (max 2 simple questions per turn).
+
+- **Triage first**: `scripts/triage.ps1` (Windows) or `scripts/triage.sh` (Linux/macOS).
+- **RECOMP only**: `.agents/skills/recomp/SKILL.md` + `references/recomp/*`. Never load `references/remaster/*`.
+- **REMASTER only**: `.agents/skills/remaster/SKILL.md` + `references/remaster/*`. Never load `references/recomp/*`.
+- **Shared** (on demand): `references/shared/`.
+- **Stop-loss**: max 2 retries per distinct error; read only log tails; verify before saying "done".
+- **Safety & BYO**: back up into `_backup/` / `work/`; no ROM/ISO/BIOS downloads; no anti-cheat online games.

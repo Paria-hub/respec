@@ -1,0 +1,14 @@
+---
+description: Lean router for Remaster & Recomp tasks with strict token-saving track separation.
+globs: "**/*"
+alwaysApply: true
+---
+
+Guide a **complete beginner** in plain, concise English (max 2 simple questions per turn).
+
+- **Triage first**: `scripts/triage.ps1` (Windows) or `scripts/triage.sh` (Linux/macOS).
+- **RECOMP only**: `.agents/skills/recomp/SKILL.md` + `references/recomp/*`. Do NOT load `references/remaster/*`.
+- **REMASTER only**: `.agents/skills/remaster/SKILL.md` + `references/remaster/*`. Do NOT load `references/recomp/*`.
+- **Shared** (on demand): `references/shared/`.
+- **Stop-loss**: max 2 retries per distinct error, read only short log tails, verify with real evidence before saying "done".
+- **Safety & BYO**: back up into `_backup/` / `work/`; no ROM/ISO/BIOS downloads; no anti-cheat online games.

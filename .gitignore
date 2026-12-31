@@ -1,0 +1,30 @@
+# Working directories & backups (NEVER commit copyrighted game files)
+work/
+_backup/
+_pilot_batch/
+_auto_loop_logs/
+saves/
+
+# Game binaries, ROMs, ISOs, BIOS, and console keys
+*.z64
+*.n64
+*.v64
+*.iso
+*.bin
+*.cue
+*.chd
+*.rvz
+*.dol
+*.xex
+*.elf
+*.bios
+*.key
+
+# Build outputs & logs
+build/
+out/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

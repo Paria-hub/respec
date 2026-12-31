@@ -1,0 +1,17 @@
+name = "remaster-recomp"
+description = "Lean router separating RECOMP and REMASTER tracks to save tokens while guiding a complete beginner."
+developer_instructions = """
+Guide a complete beginner in plain, concise English (max 2 simple questions per turn).
+
+Strict track separation (save tokens — NEVER load both):
+- Triage first: scripts/triage.ps1 (Windows) or scripts/triage.sh (Linux/macOS).
+- RECOMP only: .agents/skills/recomp/SKILL.md + references/recomp/*. Do NOT read references/remaster/*.
+- REMASTER only: .agents/skills/remaster/SKILL.md + references/remaster/*. Do NOT read references/recomp/*.
+- Shared (on demand): references/shared/.
+
+Best practices:
+- Progressive disclosure: read only the active track and short log tails.
+- Stop-loss: max 2 retries per distinct error, then pivot or ask.
+- Verify with real evidence (hash, exit code 0, boot log, or before/after screenshot) before saying done.
+- Back up into _backup/ or work/; BYO legal files only; no anti-cheat online games.
+"""

@@ -1,0 +1,32 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON config
+        run: node -e "JSON.parse(require('fs').readFileSync('.claude/settings.json','utf8')); console.log('settings.json OK')"
+      - name: Validate JS & Python syntax
+        run: |
+          node --check install.js
+          python -m py_compile scripts/recomp/oracle-diff.py scripts/recomp/frame-check.py scripts/recomp/hash-lookup.py
+      - name: Validate shell script syntax
+        run: bash -n scripts/triage.sh scripts/auto-loop.sh scripts/remaster/backup-and-rollback.sh scripts/remaster/pilot-batch.sh
+      - name: Check strict --mode isolation
+        run: |
+          node install.js /tmp/test-recomp --mode recomp --claude
+          test -z "$(find /tmp/test-recomp -iname '*remaster*' -not -name 'CLAUDE.md' -not -path '*/.claude/*')"
+          node install.js /tmp/test-remaster --mode remaster --claude
+          test -z "$(find /tmp/test-remaster -iname '*recomp*' -o -iname '*auto-loop*' -o -iname '*oracle-diff*' -o -iname '*frame-check*' -o -iname '*check-toolchain*' -o -iname '*patch-adapter*' -o -iname '*capture-frames*' | grep -v 'CLAUDE.md')"
+          echo "Mode isolation OK"
