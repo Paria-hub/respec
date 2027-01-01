@@ -137,8 +137,10 @@ respec/
 
 Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspiration and references from open-source work curated and maintained by:
 
-- **[sp00nznet](https://github.com/sp00nznet)** — upstream [`ps3recomp`](https://github.com/sp00nznet/ps3recomp) (PS3 static recompilation runtime libraries) and the `sp00nznet` recomp ecosystem.
-- **[undecuple](https://github.com/undecuple)** — `loom`, `spindle`, `open-net`, `ps3rc-feed`, `HydroThunderPORT`, and Route B local-build ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `Resistance*`, `etmxb`, `paatii-neko`, `doormaster`).
+- **[sp00nznet](https://github.com/sp00nznet)** — upstream [`ps3recomp`](https://github.com/sp00nznet/ps3recomp) (PS3 static recompilation runtime libraries) and `psnr` (which `open-net` builds on).
+- **[undecuple](https://github.com/undecuple)** — `loom`, `spindle`, `open-net`, `ps3rc-feed`, and original Route B / PS3 ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `paatii-neko`, `doormaster`).
+- **[monscriser](https://github.com/monscriser/HydroThunderPORT)** — `HydroThunderPORT` (Xbox 360 `ReXGlue` Vulkan port with pre-menu shader manifest & PGO).
+- **[jeremybris](https://github.com/jeremybris/enter-the-matrix-recomp)** — `enter-the-matrix-recomp` (Original Xbox static recompilation reference).
 - **[Xarishark](https://github.com/Xarishark)** — `RecompLauncher`, `RecompAchievements`, `recomp-ui`, `Game-Format-Converter-Enhanced`, `TMB_Recomp` (`BozoEngine`), `OpenNighthawk`, and curated multi-console recompilation references (`snesrecomp`, `SaturnRecomp`, and more).
 - **[Vorlain](https://github.com/Vorlain)** — cross-platform auto-toolkit suites (`PSRecomp-AutoToolkits`, `NintendoRecomp-AutoToolkits`, `SegaRecomp-AutoToolkits`, `XboxRecomp-AutoToolkits`, `Arcade-LegacyPC-AutoToolkits`), `OmniRecomp-Hub`, `Console-Recomp-Conversion-Suite`, and `Runtime-Auditor` (live 3D render & 3s audio verification probes).
 - **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `psprecomp`, `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `3dsrecomp` + `zakuro`, `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
