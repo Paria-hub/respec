@@ -8,7 +8,7 @@
  * .claude/skills/ when installing for --claude.
  *
  * Usage:
- *   node install.js <target-folder> [--mode recomp|remaster|both] [--all | --claude --freebuff --codex --cursor --windsurf --gemini --copilot]
+ *   node install.js <target-folder> [--mode recomp|remaster|both] [--force] [--all | --claude --freebuff --codex --cursor --windsurf --gemini --copilot]
  */
 'use strict';
 
@@ -19,12 +19,13 @@ const SRC = __dirname;
 const args = process.argv.slice(2);
 
 if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
-  console.log('Usage: node install.js <target-folder> [--mode recomp|remaster|both] [--all | --claude --freebuff --codex --cursor --windsurf --gemini --copilot]');
+  console.log('Usage: node install.js <target-folder> [--mode recomp|remaster|both] [--force] [--all | --claude --freebuff --codex --cursor --windsurf --gemini --copilot]');
   process.exit(0);
 }
 
 const VALID_FLAGS = new Set([
   '--all',
+  '--force',
   '--claude',
   '--freebuff',
   '--codex',
@@ -73,7 +74,9 @@ if (!targetArg) {
 }
 
 const TARGET = path.resolve(targetArg);
-const installAll = flags.size === 0 || flags.has('--all');
+const forceOverwrite = flags.has('--force');
+const toolFlags = [...flags].filter((f) => f !== '--force');
+const installAll = toolFlags.length === 0 || flags.has('--all');
 
 // Strict track separation: only copy the selected track's references, skills, agents & scripts
 const copies = [
@@ -139,6 +142,16 @@ function copyEntry(srcRel, dstRel) {
     return;
   }
   fs.mkdirSync(path.dirname(dstPath), { recursive: true });
+  if (!forceOverwrite && fs.existsSync(dstPath)) {
+    const stat = fs.statSync(srcPath);
+    if (!stat.isDirectory()) {
+      console.log(`Skipped (exists; use --force to overwrite): ${dstRel}`);
+      return;
+    }
+    fs.cpSync(srcPath, dstPath, { recursive: true, force: false, errorOnExist: false });
+    console.log(`Merged (existing files kept): ${dstRel}`);
+    return;
+  }
   fs.cpSync(srcPath, dstPath, { recursive: true, force: true });
   console.log(`Copied: ${dstRel}`);
 }

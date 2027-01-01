@@ -30,6 +30,16 @@ done
 
 [[ -n "$WORKDIR" && -d "$WORKDIR" ]] || { echo "Error: invalid --workdir" >&2; exit 1; }
 [[ -n "$BUILD_CMD" && -n "$RUN_CMD" ]] || { echo "Error: --build and --run are required" >&2; exit 1; }
+WORKDIR="$(cd "$WORKDIR" && pwd)"
+
+if command -v timeout >/dev/null 2>&1; then
+  TIMEOUT_BIN="timeout"
+elif command -v gtimeout >/dev/null 2>&1; then
+  TIMEOUT_BIN="gtimeout"
+else
+  echo "Error: neither 'timeout' nor 'gtimeout' found (on macOS: brew install coreutils)." >&2
+  exit 1
+fi
 
 if [[ "$REVERT_ON_REGRESS" -eq 1 && -d "$WORKDIR/.git" ]] && command -v git >/dev/null 2>&1; then
   if [[ -n "$(cd "$WORKDIR" && git status --porcelain)" ]]; then
@@ -40,6 +50,7 @@ fi
 
 LOGDIR="$WORKDIR/_auto_loop_logs"
 mkdir -p "$LOGDIR"
+printf '*\n' > "$LOGDIR/.gitignore"
 STATE_JSON="$LOGDIR/state.json"
 
 write_state() {
@@ -78,11 +89,13 @@ for i in $(seq 1 "$MAX_ITER"); do
   BUILD_LOG="$LOGDIR/iter${i}_build.log"
   BOOT_LOG="$LOGDIR/iter${i}_boot.log"
 
-  if ! (cd "$WORKDIR" && bash -c "$BUILD_CMD") >"$BUILD_LOG" 2>&1; then
-    write_state "$i" "BUILD_FAILED" "FIX_BUILD" "$?" "$BUILD_LOG"
+  rc=0
+  (cd "$WORKDIR" && bash -c "$BUILD_CMD") >"$BUILD_LOG" 2>&1 || rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    write_state "$i" "BUILD_FAILED" "FIX_BUILD" "$rc" "$BUILD_LOG"
     [[ "$i" -gt 1 ]] && revert_last
     if [[ -n "$PATCH_CMD" && "$i" -lt "$MAX_ITER" ]]; then
-      if ! RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"; then
+      if ! (cd "$WORKDIR" && RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"); then
         echo "PatchCommand failed. Aborting loop." >&2
         exit 5
       fi
@@ -94,7 +107,7 @@ for i in $(seq 1 "$MAX_ITER"); do
   checkpoint "$i" "BUILD_PASSED"
 
   set +e
-  (cd "$WORKDIR" && timeout "${TIMEOUT_SEC}s" bash -c "$RUN_CMD") >"$BOOT_LOG" 2>&1
+  (cd "$WORKDIR" && "$TIMEOUT_BIN" "${TIMEOUT_SEC}s" bash -c "$RUN_CMD") >"$BOOT_LOG" 2>&1
   RC=$?
   set -e
 
@@ -109,7 +122,7 @@ for i in $(seq 1 "$MAX_ITER"); do
   else
     write_state "$i" "BOOT_CRASHED" "FIX_CRASH_OR_STUB" "$RC" "$BOOT_LOG"
     if [[ -n "$PATCH_CMD" && "$i" -lt "$MAX_ITER" ]]; then
-      if ! RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"; then
+      if ! (cd "$WORKDIR" && RR_STATE_JSON="$STATE_JSON" bash -c "$PATCH_CMD"); then
         echo "PatchCommand failed. Aborting loop." >&2
         exit 5
       fi

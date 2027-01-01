@@ -100,17 +100,67 @@ jobs:
               names = [g["File"] for g in json.loads(r.stdout)["DetectedGames"]]
               assert names == ["game.exe"], names
 
-              # 6) backup-and-rollback.sh removes newly added wrappers on restore
+              # 6) backup-and-rollback.sh removes added wrappers (case-insensitive) & protects originals
               gm = t / "gm"
               gm.mkdir()
               (gm / "game.exe").write_bytes(b"MZ")
-              (gm / "settings.ini").write_text("orig=1\n", encoding="utf-8")
+              (gm / "FOO.INI").write_text("orig=1\n", encoding="utf-8")
+              (gm / "d3d12.dll").write_bytes(b"ORIG_DLL")
               subprocess.run(["bash", "scripts/remaster/backup-and-rollback.sh", str(gm)], check=True)
-              (gm / "settings.ini").write_text("mod=2\n", encoding="utf-8")
-              (gm / "d3d9.dll").write_bytes(b"WRAPPER")
+              (gm / "FOO.INI").write_text("mod=2\n", encoding="utf-8")
+              (gm / "D3D9.DLL").write_bytes(b"WRAPPER")
+              (gm / "dinput8.dll").write_bytes(b"WRAPPER2")
               subprocess.run(["bash", str(gm / "RESTORE_ORIGINAL.sh")], check=True)
-              assert not (gm / "d3d9.dll").exists()
-              assert (gm / "settings.ini").read_text(encoding="utf-8") == "orig=1\n"
+              assert not (gm / "D3D9.DLL").exists()
+              assert not (gm / "dinput8.dll").exists()
+              assert (gm / "d3d12.dll").read_bytes() == b"ORIG_DLL"
+              assert (gm / "FOO.INI").read_text(encoding="utf-8") == "orig=1\n"
+
+              # 7) install.js skips existing files without --force and overwrites with --force
+              inst = t / "inst"
+              inst.mkdir()
+              (inst / "CLAUDE.md").write_text("USER_CUSTOM\n", encoding="utf-8")
+              subprocess.run(["node", "install.js", str(inst), "--mode", "recomp", "--claude"], check=True)
+              assert (inst / "CLAUDE.md").read_text(encoding="utf-8") == "USER_CUSTOM\n"
+              subprocess.run(["node", "install.js", str(inst), "--mode", "recomp", "--claude", "--force"], check=True)
+              assert (inst / "CLAUDE.md").read_text(encoding="utf-8") != "USER_CUSTOM\n"
+
+              # 8) auto-loop.sh records real build exit code, writes _auto_loop_logs/.gitignore, and runs --patch in workdir
+              al = t / "al"
+              al.mkdir()
+              r = subprocess.run(
+                  [
+                      "bash", "scripts/auto-loop.sh",
+                      "--workdir", str(al),
+                      "--build", "exit 7",
+                      "--run", "exit 0",
+                      "--patch", "pwd > patch_cwd.txt; printf '%s' \"$RR_STATE_JSON\" > patch_state.txt",
+                      "--max-iter", "2",
+                  ],
+                  capture_output=True, text=True,
+              )
+              assert r.returncode == 2, r.stdout + r.stderr
+              st = json.loads((al / "_auto_loop_logs" / "state.json").read_text(encoding="utf-8"))
+              assert st["status"] == "BUILD_FAILED" and st["exit_code"] == 7, st
+              assert (al / "_auto_loop_logs" / ".gitignore").read_text(encoding="utf-8").strip() == "*"
+              assert Path((al / "patch_cwd.txt").read_text(encoding="utf-8").strip()).resolve() == al.resolve()
+              assert Path((al / "patch_state.txt").read_text(encoding="utf-8").strip()).is_absolute()
+
+              # 9) apply-recomp.py: ambiguous PSP EBOOT.BIN -> NEEDS_INSPECTION; PS3_GAME -> ps3; apostrophe quoting
+              psp = t / "psp"
+              psp.mkdir()
+              (psp / "EBOOT.BIN").write_bytes(b"FAKE")
+              r = subprocess.run([sys.executable, "scripts/recomp/apply-recomp.py", str(psp), "--out-dir", str(t / "o1")], capture_output=True, text=True, check=True)
+              assert json.loads(r.stdout)["status"] == "NEEDS_INSPECTION", r.stdout
+
+              ps3 = t / "game's dir" / "PS3_GAME" / "USRDIR"
+              ps3.mkdir(parents=True)
+              (ps3 / "EBOOT.BIN").write_bytes(b"FAKE")
+              out_q = t / "out's dir"
+              r = subprocess.run([sys.executable, "scripts/recomp/apply-recomp.py", str(ps3.parent.parent), "--out-dir", str(out_q), "--write-launcher"], capture_output=True, text=True, check=True)
+              assert json.loads(r.stdout)["profile"] == "ps3", r.stdout
+              subprocess.run(["bash", "-n", str(out_q / "setup_recomp.sh")], check=True)
+              assert "''" in (out_q / "setup_recomp.ps1").read_text(encoding="utf-8")
 
           print("All behavioral smoke tests passed!")
           PY

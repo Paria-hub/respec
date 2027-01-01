@@ -21,7 +21,8 @@ if [[ ! -f "$MANIFEST" ]]; then
 fi
 
 COPIED=0
-for pattern in '*.ini' '*.cfg' '*.conf' '*.xml' '*.json' 'd3d8.dll' 'd3d9.dll' 'd3d10.dll' 'd3d11.dll' 'dxgi.dll' 'ddraw.dll' 'opengl32.dll'; do
+shopt -s nocaseglob nullglob
+for pattern in '*.ini' '*.cfg' '*.conf' '*.xml' '*.json' 'd3d8.dll' 'd3d9.dll' 'd3d10.dll' 'd3d11.dll' 'd3d12.dll' 'dxgi.dll' 'ddraw.dll' 'opengl32.dll' 'dinput8.dll' 'winmm.dll' 'version.dll'; do
   for f in "$GAME_DIR"/$pattern; do
     [[ -f "$f" ]] || continue
     base="$(basename "$f")"
@@ -31,6 +32,7 @@ for pattern in '*.ini' '*.cfg' '*.conf' '*.xml' '*.json' 'd3d8.dll' 'd3d9.dll' '
     fi
   done
 done
+shopt -u nocaseglob nullglob
 
 RESTORE="$GAME_DIR/RESTORE_ORIGINAL.sh"
 cat > "$RESTORE" <<'EOF'
@@ -40,14 +42,18 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 [[ -d "$DIR/_backup" ]] || { echo "Error: _backup folder not found." >&2; exit 1; }
 MANIFEST="$DIR/_backup/premod_manifest.txt"
 
-for wrapper in d3d8.dll d3d9.dll d3d10.dll d3d11.dll dxgi.dll ddraw.dll opengl32.dll reshade.ini dxvk.conf dgvoodoo.conf specialk.ini rtx.conf; do
-  if [[ -f "$DIR/$wrapper" ]]; then
-    if [[ ! -f "$MANIFEST" ]] || ! grep -Fixq "$wrapper" "$MANIFEST"; then
-      rm -f "$DIR/$wrapper"
-      echo "Removed added wrapper: $wrapper"
+shopt -s nocaseglob nullglob
+for wrapper in d3d8.dll d3d9.dll d3d10.dll d3d11.dll d3d12.dll dxgi.dll ddraw.dll opengl32.dll dinput8.dll winmm.dll version.dll reshade.ini dxvk.conf dgvoodoo.conf specialk.ini rtx.conf; do
+  for f in "$DIR"/$wrapper; do
+    [[ -f "$f" ]] || continue
+    base="$(basename "$f")"
+    if [[ ! -f "$MANIFEST" ]] || ! grep -Fixq "$base" "$MANIFEST"; then
+      rm -f "$f"
+      echo "Removed added wrapper: $base"
     fi
-  fi
+  done
 done
+shopt -u nocaseglob nullglob
 
 for f in "$DIR/_backup"/*; do
   [[ -f "$f" ]] || continue

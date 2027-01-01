@@ -10,7 +10,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$GameDir,
 
-    [string[]]$IncludePatterns = @('*.ini', '*.cfg', '*.conf', '*.xml', '*.json', 'd3d8.dll', 'd3d9.dll', 'd3d10.dll', 'd3d11.dll', 'dxgi.dll', 'ddraw.dll', 'opengl32.dll')
+    [string[]]$IncludePatterns = @('*.ini', '*.cfg', '*.conf', '*.xml', '*.json', 'd3d8.dll', 'd3d9.dll', 'd3d10.dll', 'd3d11.dll', 'd3d12.dll', 'dxgi.dll', 'ddraw.dll', 'opengl32.dll', 'dinput8.dll', 'winmm.dll', 'version.dll')
 )
 
 Set-StrictMode -Version Latest
@@ -56,7 +56,7 @@ if not exist "%~dp0_backup" (
     pause
     exit /b 1
 )
-for %%F in (d3d8.dll d3d9.dll d3d10.dll d3d11.dll dxgi.dll ddraw.dll opengl32.dll reshade.ini dxvk.conf dgvoodoo.conf specialk.ini rtx.conf) do (
+for %%F in (d3d8.dll d3d9.dll d3d10.dll d3d11.dll d3d12.dll dxgi.dll ddraw.dll opengl32.dll dinput8.dll winmm.dll version.dll reshade.ini dxvk.conf dgvoodoo.conf specialk.ini rtx.conf) do (
     if exist "%~dp0%%F" (
         findstr /I /X /C:"%%F" "%~dp0_backup\premod_manifest.txt" >nul 2>&1
         if errorlevel 1 (
