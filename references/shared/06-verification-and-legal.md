@@ -26,3 +26,4 @@ The agent **never** declares a port or remaster "OK" or "done" on assumptions. I
 3. **No copyrighted asset distribution**: any public GitHub repo created by the user should contain only code, configs, patches, and scripts — never game files.
 4. **Anti-cheat**: refuse to inject DLLs (`ReShade`, `SpecialK`, `DXVK`, `RTX Remix`) into competitive online multiplayer games protected by anti-cheat.
 5. **System safety**: never disable Windows Defender / antivirus software and never delete the user's original files.
+6. **Upstream license compliance**: never copy or vendor code from `GPL`/`AGPL`/`MPL`, custom (`NOASSERTION`), or unlicensed repositories into an MIT project or public release. Reference upstream repos by link, credit original authors (not forks), and let users clone them locally into `work/`.
