@@ -25,6 +25,14 @@ freebuff
 ```
 Freebuff automatically reads [AGENTS.md](AGENTS.md) and the markdown-only skills under `.agents/skills/` (no executable JS/TS agent files, so no trust prompt is needed).
 
+### Optional Trilogy: Respec × Promptcade × QA Red Team
+Respec focuses on console internals and stays lean by default. For full PC ports, it pairs cleanly with two companion kits:
+
+| Companion | Optional role (load only when needed) |
+| :--- | :--- |
+| **[Promptcade](https://github.com/Paria-hub/promptcade)** | Frames PC polish goals (rendering, HUD/UI, accessibility, online play, architecture/docs) and enforces 100% free tools + credits. |
+| **[QA Red Team](https://github.com/Paria-hub/qa-red-team-agent)** | Independent adversarial judge after `auto-loop` / `frame-check` / `oracle-diff`: regression matrix, bug memory, locked features, and evidence-based **GO / RÉSERVE / NO-GO** verdict. |
+
 ---
 
 ## Install into Any Game Project (Zero Wasted Tokens)
