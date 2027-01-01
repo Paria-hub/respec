@@ -160,6 +160,7 @@ Respec contains **no copied code** from the repositories below; its catalog, rec
 | **[NeonLightning](https://github.com/NeonLightning)** | [`rengoku`](https://github.com/NeonLightning/rengoku), [`astonishia`](https://github.com/NeonLightning/astonishia), [`crimsongem`](https://github.com/NeonLightning/crimsongem) | `GPL-3.0` |
 | **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit)** | [`recomp-ui`](https://github.com/RetroPortingToolKit/recomp-ui) | `MIT` |
 | **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** | `psxrecomp` | Custom / see `LICENSE` (`NOASSERTION`) |
+| **[Tsamiuy](https://github.com/Tsamiuy/jsp-vs-ex)** | `jsp-vs-ex` *(GekkoNet rollback netcode & snapshot ring buffer reference)* | `MIT` |
 
 ## Legal Scope (BYO)
 

@@ -14,6 +14,7 @@
 | **PS3 → Godot** (Route B) | **Loom** | `https://github.com/undecuple/loom` | Local build toolkit: player's own disc dump → hash check → native Godot 4.7+ extension (no emulation). |
 | **Assets → Blender/Godot** | **Spindle** | `https://github.com/undecuple/spindle` | Console game data → neutral scene → editable Blender scene → Godot-ready glTF 2.0 (headless or UI). |
 | **Online / Multiplayer** | **open-net** | `https://github.com/undecuple/open-net` | Self-hosted rooms, matchmaking, leaderboards & NAT traversal/relay for recomp ports (Go + Godot add-on). |
+| **Rollback Netcode** | **jsp-vs-ex** | `https://github.com/Tsamiuy/jsp-vs-ex` | PS3 fighting-game port (`MIT`) with opt-in **GekkoNet** rollback netcode: fixed-tick determinism, shared PRNG seed, snapshot ring buffer & headless re-simulation. |
 | **PS3** (Reference ports) | **project-pyrrhus / helghast / qwarks-awakening** | `https://github.com/undecuple` | Original PS3 static recomp & Route B ports (Killzone 2/3, Ratchet & Clank, Toro! Let's Party!, Elevator Action Deluxe). |
 | **PS3** (Discovery feed) | **ps3rc-feed** | `https://github.com/undecuple/ps3rc-feed` | Read-only GitHub activity feed for PS3 recompilation projects. |
 | **PS2** (MIPS R5900 EE) | **PS2Recomp** | `https://github.com/ran-j/PS2Recomp` | `ps2xAnalyzer` → TOML → `ps2xRecomp` → `ps2xRuntime` + `ps2xIOP` (C++). |
