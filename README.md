@@ -141,6 +141,8 @@ Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspira
 - **[Xarishark](https://github.com/Xarishark)** — `RecompLauncher`, `RecompAchievements`, `recomp-ui`, `Game-Format-Converter-Enhanced`, `TMB_Recomp` (`BozoEngine`), `OpenNighthawk`, and curated multi-console recompilation references (`snesrecomp`, `SaturnRecomp`, and more).
 - **[Vorlain](https://github.com/Vorlain)** — cross-platform auto-toolkit suites (`PSRecomp-AutoToolkits`, `NintendoRecomp-AutoToolkits`, `SegaRecomp-AutoToolkits`, `XboxRecomp-AutoToolkits`, `Arcade-LegacyPC-AutoToolkits`), `OmniRecomp-Hub`, `Console-Recomp-Conversion-Suite`, and `Runtime-Auditor` (live 3D render & 3s audio verification probes).
 - **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `psprecomp`, `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `3dsrecomp` + `zakuro`, `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
+- **[NeonLightning](https://github.com/NeonLightning)** — `AC1Recomp` / `AC1Recomp-Unity` (PS1 UX patterns: OpenBIOS, mission cache, dynamic resolution, multi-revision/disc, shared memory cards) and offline PSP recomp ports (`rengoku`, `astonishia`, `crimsongem`).
+- **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** — `psxrecomp` (cached streamed overlays, interpreter fallback, OpenBIOS default, adaptive widescreen, runtime translations, co-op/netplay, native pointers/neGcon) and PS1 ports (`MegaManX4Recomp`, `ApeEscapeRecomp`).
 
 ## Legal Scope (BYO)
 
