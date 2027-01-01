@@ -78,3 +78,4 @@ Set-Content -LiteralPath $restoreBat -Value $batContent -Encoding ASCII
 Write-Host "Backup complete: $copied file(s) copied into $backupDir" -ForegroundColor Green
 Write-Host "Pre-mod manifest: $manifestPath" -ForegroundColor Green
 Write-Host "Rollback script created: $restoreBat" -ForegroundColor Green
+Write-Host "Note: Only top-level files/wrappers are backed up automatically. Back up modified subfolder files manually." -ForegroundColor Yellow

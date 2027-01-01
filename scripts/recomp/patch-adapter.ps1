@@ -53,7 +53,8 @@ if (-not $cmdInfo) {
 
 switch ($Agent) {
     'claude'   { $prompt | & claude -p --permission-mode acceptEdits }
+    # freebuff manages edits natively without a CLI permission override flag
     'freebuff' { $prompt | & freebuff -p }
-    'codex'    { $prompt | & codex exec - }
+    'codex'    { $prompt | & codex exec --sandbox workspace-write - }
 }
 exit $LASTEXITCODE

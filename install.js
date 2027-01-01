@@ -97,7 +97,7 @@ if (mode === 'remaster' || mode === 'both') {
 }
 
 const addClaude = installAll || flags.has('--claude');
-const addFreebuffOrGemini = installAll || flags.has('--freebuff') || flags.has('--gemini');
+const addAgentsSkills = installAll || flags.has('--freebuff') || flags.has('--gemini') || flags.has('--codex') || flags.has('--cursor') || flags.has('--windsurf') || flags.has('--copilot');
 
 if (addClaude) {
   copies.push(['CLAUDE.md', 'CLAUDE.md']);
@@ -117,7 +117,7 @@ if (addClaude) {
   }
 }
 
-if (addFreebuffOrGemini) {
+if (addAgentsSkills) {
   copies.push(['.agents/skills/game-triage', '.agents/skills/game-triage']);
   if (mode === 'recomp' || mode === 'both') copies.push(['.agents/skills/recomp', '.agents/skills/recomp']);
   if (mode === 'remaster' || mode === 'both') copies.push(['.agents/skills/remaster', '.agents/skills/remaster']);
@@ -159,6 +159,24 @@ function copyEntry(srcRel, dstRel) {
 fs.mkdirSync(TARGET, { recursive: true });
 for (const [srcRel, dstRel] of copies) {
   copyEntry(srcRel, dstRel);
+}
+
+// Ensure project .gitignore protects game binaries & work/ without overwriting existing rules
+const REQUIRED_GITIGNORE = [
+  'work/', '_backup/', '_auto_loop_logs/', '_pilot_batch/', 'saves/',
+  '*.z64', '*.n64', '*.v64', '*.iso', '*.bin', '*.cue', '*.chd', '*.rvz',
+  '*.dol', '*.xex', '*.xbe', '*.elf', '*.pkg', '*.vpk', '*.self', '*.sprx',
+  '*.psarc', '*.bios', '*.key',
+];
+const giPath = path.join(TARGET, '.gitignore');
+const existingGi = fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : '';
+const existingLines = new Set(existingGi.split(/\r?\n/).map((l) => l.trim()));
+const missingGi = REQUIRED_GITIGNORE.filter((rule) => !existingLines.has(rule));
+if (missingGi.length > 0) {
+  const prefix = existingGi && !existingGi.endsWith('\n') ? '\n' : '';
+  const header = existingGi ? `${prefix}\n# Respec safety (game binaries & logs)\n` : '# Respec safety (game binaries & logs)\n';
+  fs.appendFileSync(giPath, header + missingGi.join('\n') + '\n', 'utf8');
+  console.log(`Updated: .gitignore (+${missingGi.length} rules)`);
 }
 
 console.log(`\nDone. Installed mode="${mode}" into: ${TARGET}`);

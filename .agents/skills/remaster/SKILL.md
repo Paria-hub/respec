@@ -9,7 +9,7 @@ Read `references/remaster/04-remaster-pipeline.md` (and `references/remaster/rem
 
 ## Sequential Steps
 1. **Backup & baseline**:
-   - Create `_backup/` holding original configs/files that will be modified.
+   - Create `_backup/` holding original configs/files that will be modified (`backup-and-rollback.ps1` / `.sh` cover top-level files/wrappers only; back up any replaced files inside subfolders manually).
    - Record starting resolution, framerate, and visuals (ideally 1–2 "before" screenshots).
 2. **Compatibility layer & modern API**:
    - Legacy PC Glide / DX1–DX7: `dgVoodoo2` (→ DX11/12).
