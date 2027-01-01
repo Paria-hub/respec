@@ -219,3 +219,4 @@ jobs:
           if ($LASTEXITCODE -ne 2) { throw "Expected exit 2, got $LASTEXITCODE" }
           if ((Get-Content "$tmp\al\_auto_loop_logs\.gitignore" -Raw).Trim() -ne "*") { throw "Missing .gitignore *" }
           Write-Host "Windows PowerShell checks passed!"
+          exit 0
