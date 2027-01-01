@@ -9,7 +9,7 @@
 | **Xbox 360** (SDK / Vulkan) | **ReXGlue** | `https://github.com/rexglue/rexglue-sdk` | Xbox 360 static recomp SDK (used by `HydroThunderPORT` with pre-menu Vulkan shader manifests + PGO). |
 | **Xbox 360** | **UnleashedRecomp** | *(hedge-dev / community)* | Flagship Xbox 360 static recomp (*Sonic Unleashed*). |
 | **Xbox (Original)** | **etmxb / xboxrecomp** | `https://github.com/undecuple/etmxb` | Original Xbox static recomp reference (*Enter the Matrix*, alongside `burnout3`). |
-| **PS3** (Cell BE runtime) | **ps3recomp** | `https://github.com/undecuple/ps3recomp` | Static recompilation runtime libraries for PS3 (PPU/SPU, LV2/NID stubs, Vulkan backend). |
+| **PS3** (Cell BE runtime) | **ps3recomp** | `https://github.com/sp00nznet/ps3recomp` | Upstream static recompilation runtime libraries for PS3 (PPU/SPU, LV2/NID stubs, Vulkan backend). |
 | **PS1–PS5** (Unified) | **PSRecomp-AutoToolkits** | `https://github.com/undecuple/PSRecomp-AutoToolkits` | Unified C++20/Python `01`–`12` pipeline & auto-detect launcher (PS1, PSP, Vita, PS2, PS3, PS4, PS5). |
 | **PS3 → Godot** (Route B) | **Loom** | `https://github.com/undecuple/loom` | Local build toolkit: player's own disc dump → hash check → native Godot 4.7+ extension (no emulation). |
 | **Assets → Blender/Godot** | **Spindle** | `https://github.com/undecuple/spindle` | Console game data → neutral scene → editable Blender scene → Godot-ready glTF 2.0 (headless or UI). |
