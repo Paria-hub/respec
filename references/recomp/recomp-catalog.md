@@ -24,6 +24,12 @@
 | **Achievements SDK** | **RecompAchievements** | `https://github.com/Xarishark/RecompAchievements` | Zero-server local-pipe C SDK (Native X360, Memory RAM rules, Events, Ranked/Casual). |
 | **Shared UI** | **recomp-ui** | `https://github.com/Xarishark/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
 | **Format Converter** | **Game-Format-Converter-Enhanced** | `https://github.com/Xarishark/Game-Format-Converter-Enhanced` | Portable converter (CHD, PBP, CSO/ZSO, RVZ, ZAR, XISO, NSP/XCI/NUP, GoD); no keys included. |
+| **Multi-Console Toolkits** | **Auto-Toolkits Suite + OmniRecomp-Hub** | `https://github.com/Vorlain` | Cross-platform toolkits (`PSRecomp`, `NintendoRecomp`, `SegaRecomp`, `XboxRecomp`, `Arcade-LegacyPC`) & unified hub (`Vorlain`). |
+| **Runtime Audit** | **Runtime-Auditor** | `https://github.com/Vorlain/Runtime-Auditor` | Multi-console runtime auditor with live 3D render pipeline & 3s audio driver verification probes. |
+| **PSP** (Allegrex → C) | **psprecomp + BaiserPortableGE/Renderer** | `https://github.com/vVKamiVv/psprecomp` | PSP Allegrex MIPS → native C + GE/display C library + GPU renderer (`vVKamiVv`). |
+| **PS3** (SDL3 GPU) | **BaiserRSXRenderer** | `https://github.com/vVKamiVv/BaiserRSXRenderer` | SDL3 GPU renderer (D3D12/Vulkan/Metal planned) for `ps3recomp`. |
+| **Nintendo 3DS** (ARM → C) | **3dsrecomp + zakuro** | `https://github.com/vVKamiVv/3dsrecomp` | Static recompiler (ARM → C) and Rust runtime for 3DS ports (`New-Persona-3D`). |
+| **Playnite Integration** | **RecompLauncher-Playnite** | `https://github.com/vVKamiVv/RecompLauncher-Playnite` | Playnite library add-on for launching games installed via `RecompLauncher`. |
 | **PS1** (MIPS R3000A) | **psxrecomp** | `https://github.com/RetroPortingToolKit/psxrecomp` | PS1 → C static recompiler with overlay runtime. |
 | **GameCube** (PowerPC) | **gcn-recomp** | `https://github.com/ethannicholas/gcn-recomp` | Shared GameCube → C layer (CPU, DVD, audio, GX/TEV). |
 | **GameCube** (Rust) | **GameCubeRecompiled** | `https://github.com/KaiserGranatapfel/GameCubeRecompiled` | Experimental `.dol` → native Rust recompiler. |
