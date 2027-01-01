@@ -137,15 +137,20 @@ respec/
 
 Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspiration and references from open-source work curated and maintained by:
 
-- **[sp00nznet](https://github.com/sp00nznet)** — upstream [`ps3recomp`](https://github.com/sp00nznet/ps3recomp) (PS3 static recompilation runtime libraries) and `psnr` (which `open-net` builds on).
+- **[sp00nznet](https://github.com/sp00nznet)** — upstream [`ps3recomp`](https://github.com/sp00nznet/ps3recomp), [`psprecomp`](https://github.com/sp00nznet/psprecomp), and `psnr` (which `open-net` builds on).
 - **[undecuple](https://github.com/undecuple)** — `loom`, `spindle`, `open-net`, `ps3rc-feed`, and original Route B / PS3 ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `paatii-neko`, `doormaster`).
 - **[monscriser](https://github.com/monscriser/HydroThunderPORT)** — `HydroThunderPORT` (Xbox 360 `ReXGlue` Vulkan port with pre-menu shader manifest & PGO).
 - **[jeremybris](https://github.com/jeremybris/enter-the-matrix-recomp)** — `enter-the-matrix-recomp` (Original Xbox static recompilation reference).
-- **[Xarishark](https://github.com/Xarishark)** — `RecompLauncher`, `RecompAchievements`, `recomp-ui`, `Game-Format-Converter-Enhanced`, `TMB_Recomp` (`BozoEngine`), `OpenNighthawk`, and curated multi-console recompilation references (`snesrecomp`, `SaturnRecomp`, and more).
+- **[elripalda](https://github.com/elripalda)** — [`RecompLauncher`](https://github.com/elripalda/RecompLauncher) and [`RecompAchievements`](https://github.com/elripalda/RecompAchievements).
+- **[TheBozos](https://github.com/TheBozos/TMB_Recomp)** — `TMB_Recomp` & `BozoEngine` (PS2 *Twisted Metal: Black* native C++ port).
+- **[TideGear](https://github.com/TideGear/OpenNighthawk)** — `OpenNighthawk` (DOS static recompilation verified 1:1).
+- **[fearkov](https://github.com/fearkov/3dsrecomp)** — `3dsrecomp` and `zakuro` (Nintendo 3DS static recompiler & runtime).
+- **[Mr-Shizzy](https://github.com/Mr-Shizzy/Game-Format-Converter)** — original `Game-Format-Converter` (basis for Xarishark's enhanced fork).
+- **[Xarishark](https://github.com/Xarishark)** — `Game-Format-Converter-Enhanced` (independent fork of `Mr-Shizzy/Game-Format-Converter`) and curated multi-console recompilation mirrors.
 - **[Vorlain](https://github.com/Vorlain)** — cross-platform auto-toolkit suites (`PSRecomp-AutoToolkits`, `NintendoRecomp-AutoToolkits`, `SegaRecomp-AutoToolkits`, `XboxRecomp-AutoToolkits`, `Arcade-LegacyPC-AutoToolkits`), `OmniRecomp-Hub`, `Console-Recomp-Conversion-Suite`, and `Runtime-Auditor` (live 3D render & 3s audio verification probes).
-- **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `psprecomp`, `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `3dsrecomp` + `zakuro`, `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
+- **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
 - **[NeonLightning](https://github.com/NeonLightning)** — `AC1Recomp` / `AC1Recomp-Unity` (PS1 UX patterns: OpenBIOS, mission cache, dynamic resolution, multi-revision/disc, shared memory cards) and offline PSP recomp ports (`rengoku`, `astonishia`, `crimsongem`).
-- **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** — `psxrecomp` (cached streamed overlays, interpreter fallback, OpenBIOS default, adaptive widescreen, runtime translations, co-op/netplay, native pointers/neGcon) and PS1 ports (`MegaManX4Recomp`, `ApeEscapeRecomp`).
+- **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** — `psxrecomp` (cached streamed overlays, interpreter fallback, OpenBIOS default, adaptive widescreen, runtime translations, co-op/netplay, native pointers/neGcon), [`recomp-ui`](https://github.com/mstan/recomp-ui), and PS1 ports (`MegaManX4Recomp`, `ApeEscapeRecomp`).
 
 ## Legal Scope (BYO)
 

@@ -17,18 +17,18 @@
 | **PS3** (Reference ports) | **project-pyrrhus / helghast / qwarks-awakening** | `https://github.com/undecuple` | Original PS3 static recomp & Route B ports (Killzone 2/3, Ratchet & Clank, Toro! Let's Party!, Elevator Action Deluxe). |
 | **PS3** (Discovery feed) | **ps3rc-feed** | `https://github.com/undecuple/ps3rc-feed` | Read-only GitHub activity feed for PS3 recompilation projects. |
 | **PS2** (MIPS R5900 EE) | **PS2Recomp** | `https://github.com/ran-j/PS2Recomp` | `ps2xAnalyzer` → TOML → `ps2xRecomp` → `ps2xRuntime` + `ps2xIOP` (C++). |
-| **PS2** (Native engine ref) | **TMB_Recomp / BozoEngine** | `https://github.com/Xarishark/TMB_Recomp` | *Twisted Metal: Black* bit-for-bit C++ port replacing IOP/SPU2/GS/VIF/VU interpreters. |
-| **SNES / Saturn** | **snesrecomp / SaturnRecomp** | `https://github.com/Xarishark` | Reference ports: `MegaManXSNESRecomp` (SNES), `Baroque-SaturnRecomp` (Saturn). |
-| **PC DOS** (1:1 verified) | **OpenNighthawk** | `https://github.com/Xarishark/OpenNighthawk` | Statically recompiled DOS game verified 1:1 against the original. |
-| **Launcher / Hub** | **RecompLauncher** | `https://github.com/Xarishark/RecompLauncher` | Cross-platform hub (Win/macOS/Linux/Android) to install, update, and play BYO recomps. |
-| **Achievements SDK** | **RecompAchievements** | `https://github.com/Xarishark/RecompAchievements` | Zero-server local-pipe C SDK (Native X360, Memory RAM rules, Events, Ranked/Casual). |
-| **Shared UI** | **recomp-ui** | `https://github.com/Xarishark/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
-| **Format Converter** | **Game-Format-Converter-Enhanced** | `https://github.com/Xarishark/Game-Format-Converter-Enhanced` | Portable converter (CHD, PBP, CSO/ZSO, RVZ, ZAR, XISO, NSP/XCI/NUP, GoD); no keys included. |
+| **PS2** (Native engine ref) | **TMB_Recomp / BozoEngine** | `https://github.com/TheBozos/TMB_Recomp` | *Twisted Metal: Black* bit-for-bit C++ port replacing IOP/SPU2/GS/VIF/VU interpreters. |
+| **SNES / Saturn** | **snesrecomp / SaturnRecomp** | `https://github.com/Xarishark` | Reference mirrors: `MegaManXSNESRecomp` (SNES), `Baroque-SaturnRecomp` (Saturn). |
+| **PC DOS** (1:1 verified) | **OpenNighthawk** | `https://github.com/TideGear/OpenNighthawk` | Statically recompiled DOS game verified 1:1 against the original. |
+| **Launcher / Hub** | **RecompLauncher** | `https://github.com/elripalda/RecompLauncher` | Cross-platform hub (Win/macOS/Linux/Android) to install, update, and play BYO recomps. |
+| **Achievements SDK** | **RecompAchievements** | `https://github.com/elripalda/RecompAchievements` | Zero-server local-pipe C SDK (Native X360, Memory RAM rules, Events, Ranked/Casual). |
+| **Shared UI** | **recomp-ui** | `https://github.com/mstan/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
+| **Format Converter** | **Game-Format-Converter-Enhanced** | `https://github.com/Xarishark/Game-Format-Converter-Enhanced` | Portable converter (CHD, PBP, CSO/ZSO, RVZ, ZAR, XISO, NSP/XCI/NUP, GoD); fork of [`Mr-Shizzy/Game-Format-Converter`](https://github.com/Mr-Shizzy/Game-Format-Converter), no keys included. |
 | **Multi-Console Toolkits** | **Auto-Toolkits Suite + OmniRecomp-Hub** | `https://github.com/Vorlain` | Cross-platform toolkits (`PSRecomp`, `NintendoRecomp`, `SegaRecomp`, `XboxRecomp`, `Arcade-LegacyPC`) & unified hub (`Vorlain`). |
 | **Runtime Audit** | **Runtime-Auditor** | `https://github.com/Vorlain/Runtime-Auditor` | Multi-console runtime auditor with live 3D render pipeline & 3s audio driver verification probes. |
-| **PSP** (Allegrex → C) | **psprecomp + BaiserPortableGE/Renderer** | `https://github.com/vVKamiVv/psprecomp` | PSP Allegrex MIPS → native C + GE/display C library + GPU renderer (`vVKamiVv`). |
+| **PSP** (Allegrex → C) | **psprecomp + BaiserPortableGE/Renderer** | `https://github.com/sp00nznet/psprecomp` | Upstream PSP Allegrex MIPS → native C (`sp00nznet`), paired with `BaiserPortableGE`/`Renderer` (`vVKamiVv`). |
 | **PS3** (SDL3 GPU) | **BaiserRSXRenderer** | `https://github.com/vVKamiVv/BaiserRSXRenderer` | SDL3 GPU renderer (D3D12/Vulkan/Metal planned) for `ps3recomp`. |
-| **Nintendo 3DS** (ARM → C) | **3dsrecomp + zakuro** | `https://github.com/vVKamiVv/3dsrecomp` | Static recompiler (ARM → C) and Rust runtime for 3DS ports (`New-Persona-3D`). |
+| **Nintendo 3DS** (ARM → C) | **3dsrecomp + zakuro** | `https://github.com/fearkov/3dsrecomp` | Upstream static recompiler (ARM → C) and Rust runtime for 3DS ports (`fearkov`). |
 | **Playnite Integration** | **RecompLauncher-Playnite** | `https://github.com/vVKamiVv/RecompLauncher-Playnite` | Playnite library add-on for launching games installed via `RecompLauncher`. |
 | **PS1** (MIPS R3000A) | **psxrecomp** | `https://github.com/RetroPortingToolKit/psxrecomp` | PS1 → C static recompiler (482★, R.A.I.D.): cached streamed overlays, interpreter fallback, OpenBIOS default, adaptive widescreen, runtime translations, co-op/netplay, native pointers/neGcon. |
 | **PS1** (UX / Packaging ref) | **AC1Recomp** | `https://github.com/NeonLightning/AC1Recomp` | *Armored Core* trilogy UX pattern (OpenBIOS, mission cache, dynamic res, 12× PGXP, shared memory cards, multi-rev/disc; concepts only — no license declared). |
