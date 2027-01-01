@@ -6,9 +6,9 @@
 | Console | CPU / GPU | Legal Format | Toolkit / Reference |
 | :--- | :--- | :--- | :--- |
 | **N64** | MIPS `R4300i` / RCP (`RSP`+`RDP`) | `.z64` (big-endian) | `N64Recomp` + `RT64` |
-| **PS1** | MIPS `R3000A` / `GTE` (`COP2`) | `.cue`/`.bin`, PS-EXE | `psxrecomp`, `PSRecomp-AutoToolkits` |
+| **PS1** | MIPS `R3000A` / `GTE` (`COP2`) | `.cue`/`.bin`, `.chd`, PS-EXE | `psxrecomp`, `PSRecomp-AutoToolkits`, `AC1Recomp` (UX ref) |
 | **PS2** | MIPS `R5900` (EE) + `VU0`/`VU1` / GS + IOP | `ELF`, `SYSTEM.CNF` | `PS2Recomp`, `TMB_Recomp` (`BozoEngine`) |
-| **PSP** | MIPS `Allegrex` + `VFPU` / GE | `EBOOT.BIN`, `.prx` | `psprecomp` + `BaiserPortableGE`/`Renderer` (`vVKamiVv`), `PSRecomp-AutoToolkits` |
+| **PSP** | MIPS `Allegrex` + `VFPU` / GE | `EBOOT.BIN`, `.prx` | `psprecomp` + `BaiserPortableGE`/`Renderer` (`vVKamiVv`), `PSRecomp-AutoToolkits`, `rengoku`/`astonishia`/`crimsongem` |
 | **Nintendo 3DS** | `ARM11` / `PICA200` | `.cia`, `.3ds` | `3dsrecomp` + `zakuro` (`vVKamiVv`) |
 | **PS Vita** | `ARMv7-A` + `NEON` / `SceGxm` | `.vpk`, `FSELF`, `.gxp` | `PSRecomp-AutoToolkits` (`psvita-autotoolkit/`) |
 | **PS3** | Cell BE (`PPU` + 6× `SPU`) / `RSX` | `EBOOT.BIN`, `PARAM.SFO`, `.self`, `.sprx`, `.psarc` | `ps3recomp`, `PSRecomp-AutoToolkits`, `Loom` + `Spindle` |
@@ -39,5 +39,5 @@
 - **Resolution & Aspect**: *internal resolution scaling*, *dynamic viewport*, **Hor+** (widens view, not Vert-), *UI anchoring / safe zone*, *scaled render targets*, *borderless fullscreen*, *DPI scaling*.
 - **Sharpness & Rendering**: *anisotropic filtering (AF x16)*, *half-pixel offset / sub-pixel precision (PGXP)*, *alpha test/blending*, *CLUT decoding*, `MSAA`/`FXAA`/`SMAA`, `FSR`/`DLSS`/`DLAA`, *Vulkan / D3D12 / Metal*.
 - **60 FPS & Timing**: **delta-time decoupling** or **fixed timestep + interpolation**, consistent *frame pacing* (`16.67 ms`), *VSync / VRR*, *FMV/cutscene sync* at native speed.
-- **Zero Stutter & Perf**: **pre-menu shader/pipeline manifest** (`ReXGlue` / `HydroThunderPORT`), AOT `SPIR-V`, **PGO**, **LTO**, **SIMD** (`SSE4`/`AVX2`), *adaptive memory / warm-cache*.
+- **Zero Stutter & Perf**: **pre-menu shader/pipeline manifest** (`ReXGlue` / `HydroThunderPORT`), **mission cache** (progressive per-level code caching, `AC1Recomp`), **dynamic resolution**, **OpenBIOS** (BIOS-free PS1 setup), **shared memory cards / multi-revision single binary**, AOT `SPIR-V`, **PGO**, **LTO**, **SIMD** (`SSE4`/`AVX2`), *adaptive memory / warm-cache*.
 - **Ecosystem**: **`RecompLauncher`** (cross-platform BYO hub + **`RecompLauncher-Playnite`**), **`OmniRecomp-Hub`** (unified hub), **`Runtime-Auditor`** (live 3D render + 3s audio probes), **`RecompAchievements`** (local-pipe C SDK: Native/Memory/Events), **`recomp-ui`** (shared overlay UI), **`Game-Format-Converter-Enhanced`** (portable converter, zero keys), **`BaiserRSXRenderer`** (SDL3 GPU for PS3), **`Spindle`** (glTF for Blender/Godot), **`open-net`** (self-hosted online rooms/relay).

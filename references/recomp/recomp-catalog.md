@@ -31,6 +31,8 @@
 | **Nintendo 3DS** (ARM → C) | **3dsrecomp + zakuro** | `https://github.com/vVKamiVv/3dsrecomp` | Static recompiler (ARM → C) and Rust runtime for 3DS ports (`New-Persona-3D`). |
 | **Playnite Integration** | **RecompLauncher-Playnite** | `https://github.com/vVKamiVv/RecompLauncher-Playnite` | Playnite library add-on for launching games installed via `RecompLauncher`. |
 | **PS1** (MIPS R3000A) | **psxrecomp** | `https://github.com/RetroPortingToolKit/psxrecomp` | PS1 → C static recompiler with overlay runtime. |
+| **PS1** (UX / Packaging ref) | **AC1Recomp** | `https://github.com/NeonLightning/AC1Recomp` | *Armored Core* trilogy UX pattern (OpenBIOS, mission cache, dynamic res, 12× PGXP, shared memory cards, multi-rev/disc; concepts only — no license declared). |
+| **PSP** (Offline GPL-3.0 ports) | **rengoku / astonishia / crimsongem** | `https://github.com/NeonLightning` | Native offline PSP recomp ports with bundled launcher/SDK (`NeonLightning`). |
 | **GameCube** (PowerPC) | **gcn-recomp** | `https://github.com/ethannicholas/gcn-recomp` | Shared GameCube → C layer (CPU, DVD, audio, GX/TEV). |
 | **GameCube** (Rust) | **GameCubeRecompiled** | `https://github.com/KaiserGranatapfel/GameCubeRecompiled` | Experimental `.dol` → native Rust recompiler. |
 | **GameCube / Wii** | **NWiiRecomp** | `https://github.com/BlackLineInteractive/NWiiRecomp` | `.dol`/`.elf` → C++ recompiler with custom rasterizer. |
