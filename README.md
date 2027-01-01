@@ -125,6 +125,13 @@ respec/
     └── remaster/                    # backup-and-rollback.ps1/.sh, pilot-batch.ps1/.sh, presets/faithful-remaster.ini
 ```
 
+## Credits & Acknowledgements
+
+Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspiration and references from open-source work curated and maintained by:
+
+- **[undecuple](https://github.com/undecuple)** — `ps3recomp`, `PSRecomp-AutoToolkits`, `loom`, `spindle`, `open-net`, `ps3rc-feed`, `HydroThunderPORT`, and Route B local-build ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `Resistance*`, `etmxb`, `paatii-neko`, `doormaster`).
+- **[Xarishark](https://github.com/Xarishark)** — `RecompLauncher`, `RecompAchievements`, `recomp-ui`, `Game-Format-Converter-Enhanced`, `TMB_Recomp` (`BozoEngine`), `OpenNighthawk`, and curated multi-console recompilation references (`snesrecomp`, `SaturnRecomp`, and more).
+
 ## Legal Scope (BYO)
 
 Respec **never provides, downloads, or links** copyrighted ROMs, ISOs, BIOS files, console keys, cracks, or proprietary assets. Always use your own files dumped from games you legitimately own. `.gitignore` blocks common ROM/ISO/BIOS extensions, `work/`, `_backup/`, and logs by default.
