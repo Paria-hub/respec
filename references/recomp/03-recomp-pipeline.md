@@ -45,10 +45,24 @@ Native PC executable (+ RT64 / D3D11 / D3D12 / Vulkan / OpenGL)
    - Translate PowerPC 750CXe (Gekko) / Broadway → C/C++ (or Rust for `GameCubeRecompiled`).
    - Link runtime layers (CPU context, DVD I/O, audio, GX/TEV → OpenGL/D3D/Vulkan).
 
-5. **Xbox 360 (`XenonRecomp`)**
-   - Targets only legitimate `.xex` binaries already extracted by the user.
-   - Analyzes PowerPC Xenon code → x86-64 / C++ → native executable.
+5. **PS3 (`ps3recomp` / `PSRecomp-AutoToolkits` / `Loom` + `Spindle`)**
+   - Input: already-decrypted legal dump (`PS3_GAME/USRDIR/EBOOT.BIN`, `PARAM.SFO`, `.self`/`.sprx`, `.psarc`) inside `work/`. Never ship game files or keys.
+   - **Static C/C++ route (`ps3recomp`)**: parse `.opd` + PPU recursive-descent CFG, lift SPU jobs to SSE/AVX2 SIMD, stub LV2 syscalls & NID imports, translate RSX Cg → Vulkan SPIR-V.
+   - **Route B Native Godot route (`Loom` + `Spindle`)**: hash-verify the player's own files, run title conversion steps (`Spindle` → neutral scene → glTF 2.0), compile the lifted code into a native Godot 4.7+ extension with a pinned toolchain (Nix or pinned downloads).
+   - **Optional online play**: wire `open-net` (self-hosted rooms, matchmaking, leaderboards, NAT relay) via its Godot add-on or Go server.
+
+6. **Xbox 360 (`XenonRecomp` / `ReXGlue`) & Original Xbox (`xboxrecomp`)**
+   - Targets only legitimate `.xex` (Xbox 360) or `.xbe` (Original Xbox) binaries already extracted by the user.
+   - `ReXGlue` adds a Vulkan SDK path with **pre-menu shader/pipeline cache manifests** (eliminates first-use hitches) and PGO release builds.
    - Usually requires substantial game-specific stubs and runtime work.
+
+## A2. Route B Local-Build & Fast-Apply Pattern (from `undecuple`)
+When building or applying a community recomp port:
+1. **Hash-verified local build**: player provides their own decrypted dump; script checks SHA-256 against the port manifest before touching anything.
+2. **Derived data stays private**: output generated scenes, shaders, and native binaries into `work/` (gitignored).
+3. **Pinned toolchain**: prefer reproducible builds (`clang`/LLVM, CMake, Ninja, Godot 4.7+ / Nix flake where available).
+4. **Pre-menu shader warm-up & PGO**: ship a pipeline/shader manifest (text/JSON list of shader hashes, no proprietary blobs) so the first launch compiles caches with a progress screen, then enable PGO for final builds.
+5. **Automated plan generation**: run `python scripts/recomp/apply-recomp.py <game-path>` to generate `work/RECOMP_PLAN.json` + a one-click `work/setup_recomp.ps1`/`.sh` launcher.
 
 ## B. Matching Decompilation Pipeline (Clean Source Code Goal)
 
