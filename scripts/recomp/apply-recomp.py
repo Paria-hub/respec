@@ -62,7 +62,7 @@ PROFILES: dict[str, dict] = {
     "ps3": {
         "platform": "PlayStation 3 (Cell BE: PPU/SPU/RSX)",
         "toolkit": "ps3recomp",
-        "repo": "https://github.com/undecuple/ps3recomp",
+        "repo": "https://github.com/sp00nznet/ps3recomp",
         "extra_repos": ["https://github.com/undecuple/PSRecomp-AutoToolkits"],
         "recipe": "references/recomp/recipes/ps3-cell-sdk.md",
         "route": "static-recomp",
