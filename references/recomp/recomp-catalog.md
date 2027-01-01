@@ -22,7 +22,7 @@
 | **PC DOS** (1:1 verified) | **OpenNighthawk** | `https://github.com/TideGear/OpenNighthawk` | Statically recompiled DOS game verified 1:1 against the original. |
 | **Launcher / Hub** | **RecompLauncher** | `https://github.com/elripalda/RecompLauncher` | Cross-platform hub (Win/macOS/Linux/Android) to install, update, and play BYO recomps. |
 | **Achievements SDK** | **RecompAchievements** | `https://github.com/elripalda/RecompAchievements` | Zero-server local-pipe C SDK (Native X360, Memory RAM rules, Events, Ranked/Casual). |
-| **Shared UI** | **recomp-ui** | `https://github.com/mstan/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
+| **Shared UI** | **recomp-ui** | `https://github.com/RetroPortingToolKit/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
 | **Format Converter** | **Game-Format-Converter-Enhanced** | `https://github.com/Xarishark/Game-Format-Converter-Enhanced` | Portable converter (CHD, PBP, CSO/ZSO, RVZ, ZAR, XISO, NSP/XCI/NUP, GoD); fork of [`Mr-Shizzy/Game-Format-Converter`](https://github.com/Mr-Shizzy/Game-Format-Converter), no keys included. |
 | **Multi-Console Toolkits** | **Auto-Toolkits Suite + OmniRecomp-Hub** | `https://github.com/Vorlain` | Cross-platform toolkits (`PSRecomp`, `NintendoRecomp`, `SegaRecomp`, `XboxRecomp`, `Arcade-LegacyPC`) & unified hub (`Vorlain`). |
 | **Runtime Audit** | **Runtime-Auditor** | `https://github.com/Vorlain/Runtime-Auditor` | Multi-console runtime auditor with live 3D render pipeline & 3s audio driver verification probes. |
