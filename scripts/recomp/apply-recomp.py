@@ -146,16 +146,14 @@ EXT_TO_KEY = {
     ".z64": "n64",
     ".n64": "n64",
     ".v64": "n64",
-    ".self": "ps3",
-    ".sprx": "ps3",
-    ".psarc": "ps3",
-    ".pkg": "ps3",
     ".vpk": "vita",
     ".dol": "gc-wii",
     ".rvz": "gc-wii",
     ".xbe": "xbox",
     ".xex": "x360",
 }
+
+AMBIGUOUS_EXTS = {".sfo", ".cue", ".elf", ".pkg", ".self", ".psarc", ".sprx"}
 
 
 def sha256_file(path: Path, hash_large: bool) -> str:
@@ -169,6 +167,25 @@ def sha256_file(path: Path, hash_large: bool) -> str:
     return h.hexdigest().upper()
 
 
+def quote_ps_single(value: str) -> str:
+    # PowerShell treats ASCII ' and Unicode smart single quotes as delimiters.
+    for ch in ("'", "\u2018", "\u2019", "\u201a", "\u201b"):
+        value = value.replace(ch, ch * 2)
+    return value
+
+
+def detect_from_system_cnf(path: Path) -> str | None:
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore").upper()
+    except OSError:
+        return None
+    if "BOOT2" in text:
+        return "ps2"
+    if "BOOT" in text:
+        return "ps1"
+    return None
+
+
 def detect_profile_key(target: Path, prefer_godot: bool) -> tuple[str | None, list[Path]]:
     files = [target] if target.is_file() else sorted(
         p for p in target.rglob("*") if p.is_file() and len(p.relative_to(target).parts) <= 4
@@ -180,18 +197,20 @@ def detect_profile_key(target: Path, prefer_godot: bool) -> tuple[str | None, li
         name = p.name.lower()
         ext = p.suffix.lower()
         parts_lower = {part.lower() for part in p.parts}
-        if "ps3_game" in parts_lower and name in ("eboot.bin", "param.sfo"):
+        if name == "system.cnf":
+            matched.append(p)
+            sys_key = detect_from_system_cnf(p)
+            if sys_key:
+                chosen = sys_key
+        elif "ps3_game" in parts_lower and (name in ("eboot.bin", "param.sfo") or ext in (".self", ".sprx", ".psarc")):
             matched.append(p)
             chosen = "ps3-godot" if prefer_godot else "ps3"
-        elif name in ("eboot.bin", "param.sfo") or ext in (".sfo", ".cue", ".elf"):
-            # Ambiguous across consoles (e.g., PSP/Vita/PS3, PS1/Saturn, PS2/GC/Wii)
+        elif name in ("eboot.bin", "param.sfo") or ext in AMBIGUOUS_EXTS:
+            # Ambiguous across consoles without PS3_GAME/ or --platform
             matched.append(p)
         elif ext in EXT_TO_KEY:
             matched.append(p)
-            key = EXT_TO_KEY[ext]
-            if key == "ps3" and prefer_godot:
-                key = "ps3-godot"
-            chosen = chosen or key
+            chosen = chosen or EXT_TO_KEY[ext]
 
     if not chosen and any(p.suffix.lower() == ".iso" for p in files):
         matched.extend(p for p in files if p.suffix.lower() == ".iso")
@@ -214,7 +233,7 @@ def write_launchers(out_dir: Path, plan: dict) -> list[str]:
     repo_name = repo.rstrip("/").split("/")[-1]
     extra_repos = plan.get("extra_repos", [])
     created = []
-    ps_work = out_dir.as_posix().replace("'", "''")
+    ps_work = quote_ps_single(out_dir.as_posix())
     sh_work = shlex.quote(out_dir.as_posix())
 
     ps_lines = [
@@ -242,7 +261,7 @@ def write_launchers(out_dir: Path, plan: dict) -> list[str]:
 
     ps_path = out_dir / "setup_recomp.ps1"
     sh_path = out_dir / "setup_recomp.sh"
-    ps_path.write_text("\n".join(ps_lines) + "\n", encoding="utf-8")
+    ps_path.write_text("\n".join(ps_lines) + "\n", encoding="utf-8-sig")
     sh_path.write_text("\n".join(sh_lines) + "\n", encoding="utf-8")
     try:
         os.chmod(sh_path, 0o755)
@@ -256,6 +275,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate a compact recomp plan (BYO, read-only on game files).")
     parser.add_argument("game_path", help="Path to legal game binary or extracted folder")
     parser.add_argument("--out-dir", default="work", help="Output directory for RECOMP_PLAN.json (default: work)")
+    parser.add_argument("--platform", choices=sorted(PROFILES.keys()), help="Explicitly override console profile (e.g., ps1, ps2, ps3)")
     parser.add_argument("--godot", action="store_true", help="Prefer Route B native Godot port (Loom + Spindle) for PS3")
     parser.add_argument("--online", action="store_true", help="Include open-net self-hosted multiplayer setup note")
     parser.add_argument("--write-launcher", action="store_true", help="Also emit setup_recomp.ps1 and setup_recomp.sh")
@@ -268,6 +288,10 @@ def main() -> int:
         return 1
 
     key, matched = detect_profile_key(target, args.godot)
+    if args.platform:
+        key = args.platform
+    elif key == "ps3" and args.godot:
+        key = "ps3-godot"
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 

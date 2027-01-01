@@ -10,7 +10,7 @@ Read `references/recomp/03-recomp-pipeline.md` (and `references/recomp/recomp-ca
 ## Sequential Steps
 1. **Preflight & fast-apply plan**:
    - Confirm `/game-triage` was run and an original backup exists (`_backup/`).
-   - Run `python scripts/recomp/apply-recomp.py <game-path>` to generate a compact `work/RECOMP_PLAN.json` + one-click `work/setup_recomp.ps1`/`.sh` matching the platform (and optional `open-net` / shader manifest notes).
+   - Run `python scripts/recomp/apply-recomp.py <game-path>` to generate a compact `work/RECOMP_PLAN.json` + one-click `work/setup_recomp.ps1`/`.sh` for supported profiles (`n64`, `ps1`, `ps2`, `ps3`, `ps3-godot`, `vita`, `gc-wii`, `xbox`, `x360`; pass `--platform <key>` for ambiguous formats like `.cue`, `.elf`, `.pkg`, `.self`, `.psarc`, or `EBOOT.BIN`). For other platforms (`PSP`, `PS4/PS5`, `3DS`, `SNES`, `Saturn`, `Wii U`, `Switch`), pick the toolkit manually from `references/recomp/recomp-catalog.md`.
    - Check required system tools (Git, CMake, Ninja, Clang/MSVC C/C++ compiler or Rust/Cargo, Python; Godot 4.7+ / Blender 4.2+ only for `Loom` + `Spindle`). Install only what is missing after user confirmation.
 2. **Choose the reference repo**:
    - If the game already has an **established community port** (`Zelda64Recomp`, `Shipwright`, `2Ship2Harkinian`, `UnleashedRecomp`, `HydroThunderPORT`, `project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `OpenGOAL`, `OpenMW`, `Render96`), use its **Route B local build** instead of starting from scratch.

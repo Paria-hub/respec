@@ -12,7 +12,7 @@ Execute these steps in order while speaking plainly to the user:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts/triage.ps1 -Path "<PATH>"
    ```
-   (On Linux/macOS, use equivalent `file`, `sha256sum`, and `ls` commands.)
+   (On Linux/macOS, run `./scripts/triage.sh "<PATH>"`.)
 3. **Cross-check the output with**:
    - `references/shared/02-decision-matrix.md` (which track fits best: `RECOMP` or `REMASTER`?).
    - Load ONLY the matching catalog: `references/recomp/recomp-catalog.md` OR `references/remaster/remaster-catalog.md` (never both).

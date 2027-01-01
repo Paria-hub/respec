@@ -52,7 +52,7 @@ node install.js "/path/to/my-remaster" --mode remaster --claude
 node install.js "/path/to/my-project" --mode both --all
 ```
 
-Available flags: `--freebuff`, `--claude`, `--codex`, `--cursor`, `--windsurf`, `--gemini`, `--copilot`, `--all`.
+Available flags: `--freebuff`, `--claude`, `--codex`, `--cursor`, `--windsurf`, `--gemini`, `--copilot`, `--all`, `--force` (overwrites existing files in the target folder; by default existing files are kept).
 
 ---
 
