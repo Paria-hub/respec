@@ -8,8 +8,8 @@
 | **N64** | MIPS `R4300i` / RCP (`RSP`+`RDP`) | `.z64` (big-endian) | `N64Recomp` + `RT64` |
 | **PS1** | MIPS `R3000A` / `GTE` (`COP2`) | `.cue`/`.bin`, `.chd`, PS-EXE | `psxrecomp`, `PSRecomp-AutoToolkits`, `AC1Recomp` (UX ref) |
 | **PS2** | MIPS `R5900` (EE) + `VU0`/`VU1` / GS + IOP | `ELF`, `SYSTEM.CNF` | `PS2Recomp`, `TMB_Recomp` (`BozoEngine`) |
-| **PSP** | MIPS `Allegrex` + `VFPU` / GE | `EBOOT.BIN`, `.prx` | `psprecomp` + `BaiserPortableGE`/`Renderer` (`vVKamiVv`), `PSRecomp-AutoToolkits`, `rengoku`/`astonishia`/`crimsongem` |
-| **Nintendo 3DS** | `ARM11` / `PICA200` | `.cia`, `.3ds` | `3dsrecomp` + `zakuro` (`vVKamiVv`) |
+| **PSP** | MIPS `Allegrex` + `VFPU` / GE | `EBOOT.BIN`, `.prx` | `psprecomp` (`sp00nznet`) + `BaiserPortableGE`/`Renderer` (`vVKamiVv`), `PSRecomp-AutoToolkits`, `rengoku`/`astonishia`/`crimsongem` |
+| **Nintendo 3DS** | `ARM11` / `PICA200` | `.cia`, `.3ds` | `3dsrecomp` + `zakuro` (`fearkov`) |
 | **PS Vita** | `ARMv7-A` + `NEON` / `SceGxm` | `.vpk`, `FSELF`, `.gxp` | `PSRecomp-AutoToolkits` (`psvita-autotoolkit/`) |
 | **PS3** | Cell BE (`PPU` + 6× `SPU`) / `RSX` | `EBOOT.BIN`, `PARAM.SFO`, `.self`, `.sprx`, `.psarc` | `ps3recomp`, `PSRecomp-AutoToolkits`, `Loom` + `Spindle` |
 | **PS4 / PS5** | `x86-64` (Jaguar / Zen 2) / `GCN` / `RDNA2` | `SELF`/`ELF`, `ZAR` | `PSRecomp-AutoToolkits` |
