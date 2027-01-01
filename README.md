@@ -131,6 +131,8 @@ Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspira
 
 - **[undecuple](https://github.com/undecuple)** — `ps3recomp`, `PSRecomp-AutoToolkits`, `loom`, `spindle`, `open-net`, `ps3rc-feed`, `HydroThunderPORT`, and Route B local-build ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `Resistance*`, `etmxb`, `paatii-neko`, `doormaster`).
 - **[Xarishark](https://github.com/Xarishark)** — `RecompLauncher`, `RecompAchievements`, `recomp-ui`, `Game-Format-Converter-Enhanced`, `TMB_Recomp` (`BozoEngine`), `OpenNighthawk`, and curated multi-console recompilation references (`snesrecomp`, `SaturnRecomp`, and more).
+- **[Vorlain](https://github.com/Vorlain)** — cross-platform auto-toolkit suites (`PSRecomp-AutoToolkits`, `NintendoRecomp-AutoToolkits`, `SegaRecomp-AutoToolkits`, `XboxRecomp-AutoToolkits`, `Arcade-LegacyPC-AutoToolkits`), `OmniRecomp-Hub`, `Console-Recomp-Conversion-Suite`, and `Runtime-Auditor` (live 3D render & 3s audio verification probes).
+- **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `psprecomp`, `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `3dsrecomp` + `zakuro`, `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
 
 ## Legal Scope (BYO)
 

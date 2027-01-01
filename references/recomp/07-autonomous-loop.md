@@ -29,6 +29,7 @@ Capture frames at fixed timestamps (`t=5s`, `t=10s`, `t=15s`) and run:
 python .\scripts\recomp\frame-check.py frame_5s.png frame_10s.png frame_15s.png
 ```
 Detects **frozen frames** (zero deps via SHA-256) and **black screens / solid-color crashes** (when Pillow is installed).
+For deeper runtime verification (inspired by `Vorlain/Runtime-Auditor`), pair frame checks with a **live 3D render pipeline check** and a **3-second audio driver probe** before marking a port playable.
 
 ### 4. Shared SDK & Engine Stub Recipes (`references/recomp/recipes/`)
 Load **only** the matching console recipe:
