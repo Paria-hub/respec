@@ -26,7 +26,7 @@
 - **Stripped binary & Ghidra**: retail binary with symbols removed; export TOML/CSV maps (e.g., `ExportPS2Functions.java`).
 - **Stubs (`handler@0xADDRESS`, `ret0`/`ret1`/`reta0`) / `skip`**: native replacements for SDK calls or triage return stubs.
 - **Indirect jump / Jump table**: computed jumps (`jr`, `bctr`, `switch`) declared in config or resolved via `lookupFunction(...)`.
-- **Overlay / Dynamic module**: runtime-loaded code (`.ovl`, `.prx`, `.sprx`, `.rel`).
+- **Overlay / Dynamic module**: runtime-loaded code (`.ovl`, `.prx`, `.sprx`, `.rel`); `psxrecomp` captures, compiles, and caches streamed overlays with an interpreter fallback.
 - **HLE vs LLE**: high-level native API rewrites (fast) vs low-level hardware emulation.
 - **`.opd` / `LV2` / `NID` (PS3)**: PPU function descriptors, kernel syscalls, and hashed PRX import IDs.
 - **EE / `MMI` / `VU0`/`VU1` / `IOP`/`IRX` (PS2)**: R5900 CPU, 128-bit SIMD, vector units, and I/O processor (`ps2xIOP`).
