@@ -48,6 +48,10 @@ if ($RevertOnRegress -and $hasGitRepo) {
 
 $logDir = Join-Path $workFull "_auto_loop_logs"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+$logGitIgnore = Join-Path $logDir ".gitignore"
+if (-not (Test-Path -LiteralPath $logGitIgnore)) {
+    [System.IO.File]::WriteAllText($logGitIgnore, "*`n", [System.Text.Encoding]::ASCII)
+}
 
 function Get-TailLines([string]$FilePath, [int]$Count = 40) {
     if (-not (Test-Path -LiteralPath $FilePath)) { return @() }
@@ -85,7 +89,8 @@ function Read-TaskBounded($Task, [int]$TimeoutMs = 3000) {
 
 function Invoke-CmdCaptured([string]$Command, [string]$OutFile, [string]$ErrFile, [string]$Cwd, [int]$TimeoutSec = 0) {
     $tmpBat = Join-Path $logDir ("_run_{0}.cmd" -f [guid]::NewGuid().ToString("N"))
-    "@echo off`r`n$Command`r`n" | Set-Content -LiteralPath $tmpBat -Encoding ASCII
+    $oemEnc = [System.Text.Encoding]::GetEncoding([System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
+    [System.IO.File]::WriteAllText($tmpBat, "@echo off`r`n$Command`r`n", $oemEnc)
     try {
         $psi = New-Object System.Diagnostics.ProcessStartInfo
         $psi.FileName = "cmd.exe"

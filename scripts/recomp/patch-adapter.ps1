@@ -25,6 +25,7 @@ $state = Get-Content -LiteralPath $StateJson -Raw | ConvertFrom-Json
 $tail = @()
 if ($state.PSObject.Properties['error_tail'] -and $state.error_tail) { $tail = @($state.error_tail) }
 elseif ($state.PSObject.Properties['stderr_tail'] -and $state.stderr_tail) { $tail = @($state.stderr_tail) }
+elseif ($state.PSObject.Properties['stdout_tail'] -and $state.stdout_tail) { $tail = @($state.stdout_tail) }
 
 $tailText = ($tail -join "`n")
 $prompt = @"
@@ -51,7 +52,7 @@ if (-not $cmdInfo) {
 }
 
 switch ($Agent) {
-    'claude'   { $prompt | & claude -p }
+    'claude'   { $prompt | & claude -p --permission-mode acceptEdits }
     'freebuff' { $prompt | & freebuff -p }
     'codex'    { $prompt | & codex exec - }
 }

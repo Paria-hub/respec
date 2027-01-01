@@ -12,10 +12,10 @@ The user wants to remaster or recompile a video game but does not know the tools
 
 ## Technical Foundation (Reference GitHub Projects)
 Always base your approach on proven open-source pipelines:
-- N64: N64Recomp/N64Recomp + Zelda64Recomp/Zelda64Recomp + dariosamo/rt64 (or decomp: Shipwright, Render96).
+- N64: N64Recomp/N64Recomp + Zelda64Recomp/Zelda64Recomp + rt64/rt64 (or decomp: Shipwright, Render96).
 - PS1: RetroPortingToolKit/psxrecomp (or PS1Recomp).
 - PS2: ran-j/PS2Recomp (ps2xAnalyzer -> TOML -> ps2xRecomp -> ps2xRuntime) or OpenGOAL (engine reimplementation).
-- GameCube / Wii: ethannicholas/gcn-recomp, BlackLineInteractive/NWiiRecomp, KaiserGranatapfel/GameCubeRecompiled, decompals/decomp-toolkit.
+- GameCube / Wii: ethannicholas/gcn-recomp, BlackLineInteractive/NWiiRecomp, KaiserGranatapfel/GameCubeRecompiled, encounter/decomp-toolkit.
 - Xbox 360: hedge-dev/XenonRecomp + UnleashedRecomp.
 - Matching decompilation: splat, matt-kempster/m2c, simonlindholm/decomp-permuter, encounter/objdiff.
 - Engine rewrites: OpenMW, OpenGOAL, DevilutionX, dhewm3, OpenRCT2.

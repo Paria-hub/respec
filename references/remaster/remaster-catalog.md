@@ -10,4 +10,4 @@
 | **chaiNNer** | `https://github.com/chaiNNer-org/chaiNNer` | Node-based AI batch upscaling (ESRGAN, alpha, normal maps). |
 | **Upscayl** | `https://github.com/upscayl/upscayl` | Simple Vulkan AI upscaler for 2D textures, UI, backgrounds. |
 | **Render96** | *(SM64 PC remaster)* | Stylized 1996-render 3D models/textures on native port. |
-| **RT64** | `https://github.com/dariosamo/rt64` | Modern D3D12/Vulkan/Metal renderer for N64 ports (widescreen, RT). |
+| **RT64** | `https://github.com/rt64/rt64` | Modern D3D12/Vulkan/Metal renderer for N64 ports (widescreen, RT). |
