@@ -6,7 +6,16 @@
 | **N64** (Zelda MM / OoT) | **Zelda64Recomp** | `https://github.com/Zelda64Recomp/Zelda64Recomp` | Native PC port built on N64Recomp. |
 | **N64** (Renderer) | **RT64** | `https://github.com/dariosamo/rt64` | D3D12/Vulkan/Metal renderer for N64 ports (widescreen, RT). |
 | **Xbox 360** (PowerPC) | **XenonRecomp** | `https://github.com/hedge-dev/XenonRecomp` | Xbox 360 PowerPC → x86-64 static recompiler. |
+| **Xbox 360** (SDK / Vulkan) | **ReXGlue** | `https://github.com/rexglue/rexglue-sdk` | Xbox 360 static recomp SDK (used by `HydroThunderPORT` with pre-menu Vulkan shader manifests + PGO). |
 | **Xbox 360** | **UnleashedRecomp** | *(hedge-dev / community)* | Flagship Xbox 360 static recomp (*Sonic Unleashed*). |
+| **Xbox (Original)** | **etmxb / xboxrecomp** | `https://github.com/undecuple/etmxb` | Original Xbox static recomp reference (*Enter the Matrix*, alongside `burnout3`). |
+| **PS3** (Cell BE runtime) | **ps3recomp** | `https://github.com/undecuple/ps3recomp` | Static recompilation runtime libraries for PS3 (PPU/SPU, LV2/NID stubs, Vulkan backend). |
+| **PS1–PS5** (Unified) | **PSRecomp-AutoToolkits** | `https://github.com/undecuple/PSRecomp-AutoToolkits` | Unified C++20/Python `01`–`12` pipeline & auto-detect launcher (PS1, PSP, Vita, PS2, PS3, PS4, PS5). |
+| **PS3 → Godot** (Route B) | **Loom** | `https://github.com/undecuple/loom` | Local build toolkit: player's own disc dump → hash check → native Godot 4.7+ extension (no emulation). |
+| **Assets → Blender/Godot** | **Spindle** | `https://github.com/undecuple/spindle` | Console game data → neutral scene → editable Blender scene → Godot-ready glTF 2.0 (headless or UI). |
+| **Online / Multiplayer** | **open-net** | `https://github.com/undecuple/open-net` | Self-hosted rooms, matchmaking, leaderboards & NAT traversal/relay for recomp ports (Go + Godot add-on). |
+| **PS3** (Reference ports) | **project-pyrrhus / helghast / qwarks-awakening** | `https://github.com/undecuple` | Reference PS3 static recomp & Route B ports (Killzone 2/3/HD, Ratchet & Clank, Resistance 1–3, Toro!). |
+| **PS3** (Discovery feed) | **ps3rc-feed** | `https://github.com/undecuple/ps3rc-feed` | Read-only GitHub activity feed for PS3 recompilation projects. |
 | **PS2** (MIPS R5900 EE) | **PS2Recomp** | `https://github.com/ran-j/PS2Recomp` | `ps2xAnalyzer` → TOML → `ps2xRecomp` → `ps2xRuntime` (C++). |
 | **PS1** (MIPS R3000A) | **psxrecomp** | `https://github.com/RetroPortingToolKit/psxrecomp` | PS1 → C static recompiler with overlay runtime. |
 | **GameCube** (PowerPC) | **gcn-recomp** | `https://github.com/ethannicholas/gcn-recomp` | Shared GameCube → C layer (CPU, DVD, audio, GX/TEV). |

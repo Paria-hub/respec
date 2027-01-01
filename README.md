@@ -121,7 +121,7 @@ respec/
 └── scripts/
     ├── triage.ps1 / triage.sh       # Read-only game diagnostic (Win / Linux / macOS)
     ├── auto-loop.ps1 / auto-loop.sh # Closed-loop Build -> Boot -> Log -> Revert harness
-    ├── recomp/                      # oracle-diff.py, frame-check.py, hash-lookup.py, capture-frames.ps1, patch-adapter.ps1, check-toolchain.ps1/.sh
+    ├── recomp/                      # apply-recomp.py, oracle-diff.py, frame-check.py, hash-lookup.py, capture-frames.ps1, patch-adapter.ps1, check-toolchain.ps1/.sh
     └── remaster/                    # backup-and-rollback.ps1/.sh, pilot-batch.ps1/.sh, presets/faithful-remaster.ini
 ```
 

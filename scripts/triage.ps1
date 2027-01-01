@@ -31,10 +31,17 @@ $platformMap = @{
     '.dol' = @{ Platform = 'GameCube / Wii (PowerPC DOL)'; Method = 'gcn-recomp / NWiiRecomp / GameCubeRecompiled / decomp-toolkit' }
     '.elf' = @{ Platform = 'ELF (PS2 / GameCube / Wii / etc.)'; Method = 'PS2Recomp (if PS2 EE) or NWiiRecomp / dtk (if GC/Wii)' }
     '.rvz' = @{ Platform = 'GameCube / Wii (RVZ archive)'; Method = 'Extract .dol/.elf into work/ then use gcn-recomp / NWiiRecomp' }
-    '.xex' = @{ Platform = 'Xbox 360 (PowerPC XEX)'; Method = 'Existing port (e.g., UnleashedRecomp) or XenonRecomp (very hard)' }
+    '.xex' = @{ Platform = 'Xbox 360 (PowerPC XEX)'; Method = 'Existing port (UnleashedRecomp/HydroThunderPORT) or ReXGlue / XenonRecomp' }
+    '.xbe' = @{ Platform = 'Xbox Original (x86 XBE)'; Method = 'xboxrecomp (e.g., etmxb / burnout3 reference)' }
+    '.self' = @{ Platform = 'PlayStation SELF (PS3/Vita/PS4/PS5)'; Method = 'ps3recomp / PSRecomp-AutoToolkits / Loom (Route B local build)' }
+    '.sprx' = @{ Platform = 'PlayStation PRX/SPRX module (PS3/Vita/PS4)'; Method = 'ps3recomp / PSRecomp-AutoToolkits (NID/LV2 stubs)' }
+    '.sfo' = @{ Platform = 'PlayStation PARAM.SFO (PS3/PSP/Vita/PS4)'; Method = 'Inspect TITLE_ID then match ps3recomp / Loom / PSRecomp-AutoToolkits' }
+    '.pkg' = @{ Platform = 'PlayStation Package (PS3/Vita/PS4/PS5)'; Method = 'Extract your own legal pkg into work/ then use PSRecomp-AutoToolkits / ps3recomp' }
+    '.vpk' = @{ Platform = 'PS Vita Package (ARMv7 VPK)'; Method = 'PSRecomp-AutoToolkits (psvita-autotoolkit)' }
+    '.psarc' = @{ Platform = 'PS3/PS4 Archive (PSARC)'; Method = 'Extract into work/ for ps3recomp / Loom / Spindle asset readers' }
     '.chd' = @{ Platform = 'Compressed disc image (PS1/PS2/Dreamcast)'; Method = 'Extract into work/ then use psxrecomp / PS2Recomp or HD emulator' }
     '.cue' = @{ Platform = 'CUE/BIN disc image (PS1/etc.)'; Method = 'psxrecomp (beta) or enhanced emulator (DuckStation + PGXP + HD)' }
-    '.bin' = @{ Platform = 'BIN disc image (PS1/etc.)'; Method = 'psxrecomp (beta) or check matching .cue file' }
+    '.bin' = @{ Platform = 'BIN disc image (PS1/PS3 EBOOT.BIN/etc.)'; Method = 'Check if EBOOT.BIN (PS3/PSP: ps3recomp/Loom/PSRecomp-AutoToolkits) or PS1 disc (psxrecomp)' }
     '.iso' = @{ Platform = 'ISO disc image (PS2/PS1/GC/Wii/PC)'; Method = 'Inspect contents (SYSTEM.CNF / ELF / DOL) in work/ to choose PS2Recomp, psxrecomp, or gcn-recomp' }
     '.exe' = @{ Platform = 'PC game (Windows)'; Method = 'PC remaster (dgVoodoo2 / DXVK / RTX Remix / SpecialK / chaiNNer / ReShade)' }
 }
