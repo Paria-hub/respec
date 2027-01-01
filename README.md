@@ -135,22 +135,31 @@ respec/
 
 ## Credits & Acknowledgements
 
-Respec's recomp catalog, recipes, glossary, and fast-apply patterns draw inspiration and references from open-source work curated and maintained by:
+Respec contains **no copied code** from the repositories below; its catalog, recipes, glossary, and design patterns reference these upstream open-source projects (licenses verified via GitHub API — check each repo's `LICENSE` file for full terms):
 
-- **[sp00nznet](https://github.com/sp00nznet)** — upstream [`ps3recomp`](https://github.com/sp00nznet/ps3recomp), [`psprecomp`](https://github.com/sp00nznet/psprecomp), and `psnr` (which `open-net` builds on).
-- **[undecuple](https://github.com/undecuple)** — `loom`, `spindle`, `open-net`, `ps3rc-feed`, and original Route B / PS3 ports (`project-pyrrhus`, `project-helghast`, `qwarks-awakening`, `paatii-neko`, `doormaster`).
-- **[monscriser](https://github.com/monscriser/HydroThunderPORT)** — `HydroThunderPORT` (Xbox 360 `ReXGlue` Vulkan port with pre-menu shader manifest & PGO).
-- **[jeremybris](https://github.com/jeremybris/enter-the-matrix-recomp)** — `enter-the-matrix-recomp` (Original Xbox static recompilation reference).
-- **[elripalda](https://github.com/elripalda)** — [`RecompLauncher`](https://github.com/elripalda/RecompLauncher) and [`RecompAchievements`](https://github.com/elripalda/RecompAchievements).
-- **[TheBozos](https://github.com/TheBozos/TMB_Recomp)** — `TMB_Recomp` & `BozoEngine` (PS2 *Twisted Metal: Black* native C++ port).
-- **[TideGear](https://github.com/TideGear/OpenNighthawk)** — `OpenNighthawk` (DOS static recompilation verified 1:1).
-- **[fearkov](https://github.com/fearkov/3dsrecomp)** — `3dsrecomp` and `zakuro` (Nintendo 3DS static recompiler & runtime).
-- **[Mr-Shizzy](https://github.com/Mr-Shizzy/Game-Format-Converter)** — original `Game-Format-Converter` (basis for Xarishark's enhanced fork).
-- **[Xarishark](https://github.com/Xarishark)** — `Game-Format-Converter-Enhanced` (independent fork of `Mr-Shizzy/Game-Format-Converter`) and curated multi-console recompilation mirrors.
-- **[Vorlain](https://github.com/Vorlain)** — cross-platform auto-toolkit suites (`PSRecomp-AutoToolkits`, `NintendoRecomp-AutoToolkits`, `SegaRecomp-AutoToolkits`, `XboxRecomp-AutoToolkits`, `Arcade-LegacyPC-AutoToolkits`), `OmniRecomp-Hub`, `Console-Recomp-Conversion-Suite`, and `Runtime-Auditor` (live 3D render & 3s audio verification probes).
-- **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** — `BaiserPortableGE`, `BaiserPortableRenderer`, `BaiserRSXRenderer` (SDL3 GPU for `ps3recomp`), `RecompLauncher-Playnite`, and native port references (`persona-psp-recomp`, `New-Persona-3D`, `Open-Catbox-Project`).
-- **[NeonLightning](https://github.com/NeonLightning)** — `AC1Recomp` / `AC1Recomp-Unity` (PS1 UX patterns: OpenBIOS, mission cache, dynamic resolution, multi-revision/disc, shared memory cards) and offline PSP recomp ports (`rengoku`, `astonishia`, `crimsongem`).
-- **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** — `psxrecomp` (cached streamed overlays, interpreter fallback, OpenBIOS default, adaptive widescreen, runtime translations, co-op/netplay, native pointers/neGcon), [`recomp-ui`](https://github.com/mstan/recomp-ui), and PS1 ports (`MegaManX4Recomp`, `ApeEscapeRecomp`).
+| Author | Repository | License |
+| :--- | :--- | :--- |
+| **[sp00nznet](https://github.com/sp00nznet)** | [`ps3recomp`](https://github.com/sp00nznet/ps3recomp), [`psprecomp`](https://github.com/sp00nznet/psprecomp), [`psnr`](https://github.com/sp00nznet/psnr) | `MIT` |
+| **[undecuple](https://github.com/undecuple)** | [`loom`](https://github.com/undecuple/loom), [`ps3rc-feed`](https://github.com/undecuple/ps3rc-feed), [`project-pyrrhus`](https://github.com/undecuple/project-pyrrhus), [`project-helghast`](https://github.com/undecuple/project-helghast), [`qwarks-awakening`](https://github.com/undecuple/qwarks-awakening), [`paatii-neko`](https://github.com/undecuple/paatii-neko), [`doormaster`](https://github.com/undecuple/doormaster) | `MIT` |
+| **[undecuple](https://github.com/undecuple)** | [`spindle`](https://github.com/undecuple/spindle) | `GPL-3.0` |
+| **[undecuple](https://github.com/undecuple)** | [`open-net`](https://github.com/undecuple/open-net) *(builds on `sp00nznet/psnr`)* | `AGPL-3.0` |
+| **[monscriser](https://github.com/monscriser/HydroThunderPORT)** | `HydroThunderPORT` | Custom / see `LICENSE` (`NOASSERTION`) |
+| **[jeremybris](https://github.com/jeremybris/enter-the-matrix-recomp)** | `enter-the-matrix-recomp` | `MIT` |
+| **[elripalda](https://github.com/elripalda)** | [`RecompLauncher`](https://github.com/elripalda/RecompLauncher) | `GPL-3.0` |
+| **[elripalda](https://github.com/elripalda)** | [`RecompAchievements`](https://github.com/elripalda/RecompAchievements) | Custom / see `LICENSE` (`NOASSERTION`) |
+| **[TheBozos](https://github.com/TheBozos/TMB_Recomp)** | `TMB_Recomp` & `BozoEngine` | Custom / see `LICENSE` (`NOASSERTION`) |
+| **[TideGear](https://github.com/TideGear/OpenNighthawk)** | `OpenNighthawk` | `GPL-3.0` |
+| **[fearkov](https://github.com/fearkov/3dsrecomp)** | [`3dsrecomp`](https://github.com/fearkov/3dsrecomp), [`zakuro`](https://github.com/fearkov/zakuro) | `MIT` |
+| **[Mr-Shizzy](https://github.com/Mr-Shizzy/Game-Format-Converter)** | `Game-Format-Converter` *(original)* | `GPL-3.0` |
+| **[Xarishark](https://github.com/Xarishark)** | [`Game-Format-Converter-Enhanced`](https://github.com/Xarishark/Game-Format-Converter-Enhanced) *(fork of `Mr-Shizzy/Game-Format-Converter`)* | `GPL-3.0` |
+| **[Vorlain](https://github.com/Vorlain)** | [`PSRecomp-AutoToolkits`](https://github.com/Vorlain/PSRecomp-AutoToolkits), [`Runtime-Auditor`](https://github.com/Vorlain/Runtime-Auditor) | `MIT` |
+| **[Vorlain](https://github.com/Vorlain)** | [`OmniRecomp-Hub`](https://github.com/Vorlain/OmniRecomp-Hub) | None declared |
+| **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** | [`BaiserPortableGE`](https://github.com/vVKamiVv/BaiserPortableGE), [`BaiserPortableRenderer`](https://github.com/vVKamiVv/BaiserPortableRenderer), [`BaiserRSXRenderer`](https://github.com/vVKamiVv/BaiserRSXRenderer) | `MPL-2.0` |
+| **[vVKamiVv (TruEKami)](https://github.com/vVKamiVv)** | [`RecompLauncher-Playnite`](https://github.com/vVKamiVv/RecompLauncher-Playnite) | `GPL-3.0` |
+| **[NeonLightning](https://github.com/NeonLightning)** | [`AC1Recomp`](https://github.com/NeonLightning/AC1Recomp) *(UX patterns only)* | None declared |
+| **[NeonLightning](https://github.com/NeonLightning)** | [`rengoku`](https://github.com/NeonLightning/rengoku), [`astonishia`](https://github.com/NeonLightning/astonishia), [`crimsongem`](https://github.com/NeonLightning/crimsongem) | `GPL-3.0` |
+| **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit)** | [`recomp-ui`](https://github.com/RetroPortingToolKit/recomp-ui) | `MIT` |
+| **[RetroPortingToolKit / mstan](https://github.com/RetroPortingToolKit/psxrecomp)** | `psxrecomp` | Custom / see `LICENSE` (`NOASSERTION`) |
 
 ## Legal Scope (BYO)
 
