@@ -16,7 +16,14 @@
 | **Online / Multiplayer** | **open-net** | `https://github.com/undecuple/open-net` | Self-hosted rooms, matchmaking, leaderboards & NAT traversal/relay for recomp ports (Go + Godot add-on). |
 | **PS3** (Reference ports) | **project-pyrrhus / helghast / qwarks-awakening** | `https://github.com/undecuple` | Reference PS3 static recomp & Route B ports (Killzone 2/3/HD, Ratchet & Clank, Resistance 1–3, Toro!). |
 | **PS3** (Discovery feed) | **ps3rc-feed** | `https://github.com/undecuple/ps3rc-feed` | Read-only GitHub activity feed for PS3 recompilation projects. |
-| **PS2** (MIPS R5900 EE) | **PS2Recomp** | `https://github.com/ran-j/PS2Recomp` | `ps2xAnalyzer` → TOML → `ps2xRecomp` → `ps2xRuntime` (C++). |
+| **PS2** (MIPS R5900 EE) | **PS2Recomp** | `https://github.com/ran-j/PS2Recomp` | `ps2xAnalyzer` → TOML → `ps2xRecomp` → `ps2xRuntime` + `ps2xIOP` (C++). |
+| **PS2** (Native engine ref) | **TMB_Recomp / BozoEngine** | `https://github.com/Xarishark/TMB_Recomp` | *Twisted Metal: Black* bit-for-bit C++ port replacing IOP/SPU2/GS/VIF/VU interpreters. |
+| **SNES / Saturn** | **snesrecomp / SaturnRecomp** | `https://github.com/Xarishark` | Reference ports: `MegaManXSNESRecomp` (SNES), `Baroque-SaturnRecomp` (Saturn). |
+| **PC DOS** (1:1 verified) | **OpenNighthawk** | `https://github.com/Xarishark/OpenNighthawk` | Statically recompiled DOS game verified 1:1 against the original. |
+| **Launcher / Hub** | **RecompLauncher** | `https://github.com/Xarishark/RecompLauncher` | Cross-platform hub (Win/macOS/Linux/Android) to install, update, and play BYO recomps. |
+| **Achievements SDK** | **RecompAchievements** | `https://github.com/Xarishark/RecompAchievements` | Zero-server local-pipe C SDK (Native X360, Memory RAM rules, Events, Ranked/Casual). |
+| **Shared UI** | **recomp-ui** | `https://github.com/Xarishark/recomp-ui` | Shared launcher and in-game settings overlay UI (R.A.I.D. community). |
+| **Format Converter** | **Game-Format-Converter-Enhanced** | `https://github.com/Xarishark/Game-Format-Converter-Enhanced` | Portable converter (CHD, PBP, CSO/ZSO, RVZ, ZAR, XISO, NSP/XCI/NUP, GoD); no keys included. |
 | **PS1** (MIPS R3000A) | **psxrecomp** | `https://github.com/RetroPortingToolKit/psxrecomp` | PS1 → C static recompiler with overlay runtime. |
 | **GameCube** (PowerPC) | **gcn-recomp** | `https://github.com/ethannicholas/gcn-recomp` | Shared GameCube → C layer (CPU, DVD, audio, GX/TEV). |
 | **GameCube** (Rust) | **GameCubeRecompiled** | `https://github.com/KaiserGranatapfel/GameCubeRecompiled` | Experimental `.dol` → native Rust recompiler. |
